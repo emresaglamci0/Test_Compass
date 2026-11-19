@@ -75,3 +75,6 @@
 "apa_kw","H(%s) = %s, p %s, ε² = %s","H(%s) = %s, p %s, ε² = %s"
 "err_k_levels","group must have at least 3 levels for this test (found %s).","Bu test için group en az 3 düzeye sahip olmalıdır (bulunan: %s)."
 "expl_posthoc","Because the overall test is significant, read the pairwise comparisons (post-hoc) to see which groups differ.","Genel test anlamlı olduğu için hangi grupların farklılaştığını görmek üzere ikili karşılaştırmalara (post-hoc) bakınız."
+"apa_friedman","χ²(%s) = %s, p %s, W = %s","χ²(%s) = %s, p %s, W = %s"
+"sphericity_met","Mauchly's test: sphericity assumption met (W = %s, p %s).","Mauchly testi: küresellik varsayımı sağlandı (W = %s, p %s)."
+"sphericity_corrected","Mauchly's test: sphericity violated (W = %s, p %s); Greenhouse-Geisser correction applied.","Mauchly testi: küresellik ihlal edildi (W = %s, p %s); Greenhouse-Geisser düzeltmesi uygulandı."
