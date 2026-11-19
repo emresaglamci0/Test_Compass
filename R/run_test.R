@@ -51,6 +51,8 @@ print.tc_result <- function(x, ...) {
   cat(tr("lbl_effect", l), ": ", x$effect$name, " = ", fmt_num(x$effect$value, 2, l),
       " (", tr(x$effect$magnitude_key, l), ")\n", sep = "")
   cat("\n", x$apa, "\n", x$explanation, "\n", sep = "")
+  if (length(x$notes)) cat(x$notes, sep = "
+")
   if (x$n_dropped > 0) cat(tr("lbl_dropped", l), ": ", x$n_dropped, "\n", sep = "")
   if (!is.null(x$posthoc)) { cat("\n"); print(x$posthoc, row.names = FALSE) }
   invisible(x)

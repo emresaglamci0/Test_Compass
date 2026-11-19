@@ -4,7 +4,7 @@ k_groups <- function(y, group, lang) {
   if (length(group) != length(y)) stop(tr("err_group_length", lang), call. = FALSE)
   ok <- is.finite(y) & !is.na(group)
   g <- factor(group[ok])
-  if (nlevels(g) < 3) stop(tr("err_k_levels", lang, nlevels(g)), call. = FALSE)
+  if (nlevels(g) < 3) stop(tr("err_k_levels", lang), call. = FALSE)
   if (any(table(g) < 2)) stop(tr("err_small_group", lang), call. = FALSE)
   list(y = y[ok], g = g, d = data.frame(y = y[ok], g = g), n_dropped = sum(!ok))
 }
