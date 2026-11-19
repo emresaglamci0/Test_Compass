@@ -1,6 +1,6 @@
 # Complete-case wide measures (>= 3 numeric columns) plus long form (id, time, value).
 rm_long <- function(measures, lang) {
-  need(measures, "measures", lang)
+  need_arg(measures, "measures", lang)
   if (ncol(measures) < 3) stop(tr("err_k_levels", lang), call. = FALSE)
   if (!all(vapply(measures, is.numeric, logical(1)))) stop(tr("err_not_numeric", lang), call. = FALSE)
   ok <- stats::complete.cases(measures) & apply(measures, 1, function(r) all(is.finite(r)))

@@ -1,0 +1,55 @@
+app_dir <- function() system.file("app", package = "testcompass")
+
+csv_of <- function(d) {
+  p <- withr::local_tempfile(fileext = ".csv", .local_envir = parent.frame())
+  utils::write.csv(d, p, row.names = FALSE)
+  data.frame(name = "x.csv", size = 1, type = "text/csv", datapath = p)
+}
+
+# sleep: group 2 has excess kurtosis -1.42, so the +-1 rule sends it to Mann-Whitney.
+test_that("two independent samples (sleep): nonparametric path matches base R", {
+  file <- csv_of(sleep[, c("extra", "group")])
+  shiny::testServer(shiny::shinyAppDir(app_dir()), {
+    session$setInputs(file = file, design = "two", indep = "yes", paired = "no",
+                      y = "extra", group = "group", equal = "yes", alpha = 0.05)
+    expect_equal(suggestion()$test, "mann_whitney")
+    expect_equal(result()$p, suppressWarnings(wilcox.test(extra ~ group, sleep))$p.value)
+  })
+})
+
+test_that("two independent samples (ToothGrowth): t path follows the student's variance choice", {
+  file <- csv_of(ToothGrowth[, c("len", "supp")])
+  shiny::testServer(shiny::shinyAppDir(app_dir()), {
+    session$setInputs(file = file, design = "two", indep = "yes", paired = "no",
+                      y = "len", group = "supp", equal = "yes", alpha = 0.05)
+    expect_true(levene()$equal_suggested)
+    expect_equal(suggestion()$test, "t_student")
+    expect_equal(result()$p, t.test(len ~ supp, ToothGrowth, var.equal = TRUE)$p.value)
+    session$setInputs(equal = "no")
+    expect_equal(suggestion()$test, "t_welch")
+    expect_equal(result()$p, t.test(len ~ supp, ToothGrowth)$p.value)
+  })
+})
+
+test_that("not independent stops with no test", {
+  file <- csv_of(sleep[, c("extra", "group")])
+  shiny::testServer(shiny::shinyAppDir(app_dir()), {
+    session$setInputs(file = file, design = "two", indep = "no", paired = "no",
+                      y = "extra", group = "group")
+    expect_equal(suggestion()$test, "none")
+    expect_error(result())
+  })
+})
+
+test_that("paired design uses the difference and matches base R", {
+  m <- data.frame(a = sleep$extra[1:10], b = sleep$extra[11:20])
+  file <- csv_of(m)
+  shiny::testServer(shiny::shinyAppDir(app_dir()), {
+    session$setInputs(file = file, design = "two", indep = "yes", paired = "yes",
+                      measures = c("a", "b"), alpha = 0.05)
+    expect_true(suggestion()$test %in% c("t_paired", "wilcox_paired"))
+    ref <- if (suggestion()$test == "t_paired") t.test(m$a, m$b, paired = TRUE)$p.value else
+      suppressWarnings(wilcox.test(m$a, m$b, paired = TRUE))$p.value
+    expect_equal(result()$p, ref)
+  })
+})

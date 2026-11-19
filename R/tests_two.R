@@ -1,7 +1,7 @@
-need <- function(x, what, lang) if (is.null(x)) stop(tr("err_need_input", lang, what), call. = FALSE)
+need_arg <- function(x, what, lang) if (is.null(x)) stop(tr("err_need_input", lang, what), call. = FALSE)
 
 need_numeric <- function(y, lang) {
-  need(y, "y", lang)
+  need_arg(y, "y", lang)
   if (!is.numeric(y)) stop(tr("err_not_numeric", lang), call. = FALSE)
 }
 
@@ -24,7 +24,7 @@ wilcox_result <- function(id, h, e, alpha, n_dropped, lang) {
 
 # Two complete-case groups: list(y, g (2-level factor), n_dropped).
 two_groups <- function(y, group, lang) {
-  need_numeric(y, lang); need(group, "group", lang)
+  need_numeric(y, lang); need_arg(group, "group", lang)
   if (length(group) != length(y)) stop(tr("err_group_length", lang), call. = FALSE)
   ok <- !is.na(y) & !is.na(group)
   g <- factor(group[ok])
@@ -35,7 +35,7 @@ two_groups <- function(y, group, lang) {
 
 # Two complete-case paired columns, plus long form (g = column name, in order).
 paired_long <- function(measures, lang) {
-  need(measures, "measures", lang)
+  need_arg(measures, "measures", lang)
   if (ncol(measures) != 2) stop(tr("err_two_cols", lang, ncol(measures)), call. = FALSE)
   m <- measures[stats::complete.cases(measures), , drop = FALSE]
   list(a = m[[1]], b = m[[2]], n_dropped = nrow(measures) - nrow(m),

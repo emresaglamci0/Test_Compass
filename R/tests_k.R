@@ -1,6 +1,6 @@
 # Complete-case k groups: list(y, g (>= 3-level factor), n_dropped).
 k_groups <- function(y, group, lang) {
-  need_numeric(y, lang); need(group, "group", lang)
+  need_numeric(y, lang); need_arg(group, "group", lang)
   if (length(group) != length(y)) stop(tr("err_group_length", lang), call. = FALSE)
   ok <- is.finite(y) & !is.na(group)
   g <- factor(group[ok])
