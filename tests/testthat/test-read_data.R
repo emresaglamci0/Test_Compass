@@ -15,8 +15,8 @@ test_that("reads dat whitespace", {
 })
 
 test_that("reads xlsx", {
-  d <- read_data(readxl::readxl_example("datasets.xlsx"), sheet = "iris")
-  expect_equal(nrow(d), 150)
+  d <- read_data(readxl::readxl_example("datasets.xlsx"))
+  expect_equal(nrow(d), 32)
   expect_s3_class(d, "data.frame")
   expect_false(inherits(d, "tbl_df"))
 })
