@@ -3,7 +3,8 @@
 test_registry <- function() {
   list(t_one = run_t_one, wilcox_one = run_wilcox_one,
        t_student = run_t_student, t_welch = run_t_welch, mann_whitney = run_mann_whitney,
-       t_paired = run_t_paired, wilcox_paired = run_wilcox_paired)
+       t_paired = run_t_paired, wilcox_paired = run_wilcox_paired,
+       anova = run_anova, welch_anova = run_welch_anova, kruskal = run_kruskal)
 }
 
 #' Run a hypothesis test with effect size and APA text
