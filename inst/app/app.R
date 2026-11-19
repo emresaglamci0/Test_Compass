@@ -64,7 +64,7 @@ ui <- fluidPage(
       tableOutput("nrm_table"),
       uiOutput("nrm_notes"),
       checkboxInput("curve", L("ui_curve"), TRUE),
-      plotOutput("hist"),
+      plotOutput("hist", height = "auto"),
       conditionalPanel("output.show_levene",
         h4(L("ui_levene_title")),
         textOutput("levene"),
