@@ -8,7 +8,7 @@ Description: Guides students through hypothesis testing: reads data, checks
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-Imports: readxl, haven, nortest, rstatix, car, shiny, graphics, stats, utils
+Imports: readxl, haven, nortest, rstatix, coin, car, shiny, graphics, stats, utils
 Suggests: testthat (>= 3.0.0), withr
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.1
