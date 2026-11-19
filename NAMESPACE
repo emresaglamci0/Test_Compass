@@ -3,4 +3,5 @@
 export(fmt_num)
 export(fmt_p)
 export(interpret_effect)
+export(read_data)
 export(tr)

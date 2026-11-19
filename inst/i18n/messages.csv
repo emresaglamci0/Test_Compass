@@ -5,3 +5,4 @@
 "effect_small","small","küçük"
 "effect_medium","medium","orta"
 "effect_large","large","büyük"
+"err_file_type","Unsupported file type: .%s (use xlsx, xls, csv, sav or dat).","Desteklenmeyen dosya türü: .%s (xlsx, xls, csv, sav veya dat kullanın)."

@@ -1,0 +1,37 @@
+#' Read a data file
+#'
+#' Reads xlsx/xls, csv, sav or dat files into a plain data frame. The file type
+#' is chosen from the (case-insensitive) extension.
+#'
+#' @param path File path.
+#' @param sheet Sheet for Excel files.
+#' @param sep Field separator for csv/dat. `NULL` auto-detects (csv: `;` if the
+#'   first line contains one, else `,`; dat: whitespace).
+#' @param dec Decimal mark for csv/dat.
+#' @param header Whether the first row holds column names.
+#' @param lang `"en"` or `"tr"`.
+#' @return A data frame. SPSS value labels become factors.
+#' @export
+read_data <- function(path, sheet = 1, sep = NULL, dec = ".", header = TRUE,
+                      lang = "en") {
+  ext <- tolower(tools::file_ext(path))
+  d <- switch(ext,
+    xlsx = , xls = readxl::read_excel(path, sheet = sheet, col_names = header),
+    csv = {
+      if (is.null(sep)) sep <- if (grepl(";", readLines(path, 1, warn = FALSE), fixed = TRUE)) ";" else ","
+      utils::read.csv(path, sep = sep, dec = dec, header = header,
+                      fileEncoding = "UTF-8", check.names = FALSE)
+    },
+    sav = {
+      s <- haven::zap_formats(haven::read_sav(path))
+      s[] <- lapply(s, function(x) {
+        if (haven::is.labelled(x)) haven::as_factor(x, levels = "labels") else haven::zap_labels(x)
+      })
+      s
+    },
+    dat = utils::read.table(path, sep = if (is.null(sep)) "" else sep, dec = dec,
+                            header = header),
+    stop(tr("err_file_type", lang, ext), call. = FALSE)
+  )
+  as.data.frame(d)
+}
