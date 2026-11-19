@@ -4,7 +4,7 @@
 \alias{read_data}
 \title{Read a data file}
 \usage{
-read_data(path, sheet = 1, sep = NULL, dec = ".", header = TRUE, lang = "en")
+read_data(path, sheet = 1, sep = NULL, dec = NULL, header = TRUE, lang = "en")
 }
 \arguments{
 \item{path}{File path.}
@@ -22,7 +22,8 @@ first line contains one, else \verb{,}; dat: whitespace).}
 \item{lang}{\code{"en"} or \code{"tr"}.}
 }
 \value{
-A data frame. SPSS value labels become factors.
+A data frame. SPSS columns whose values all have value labels become
+factors; other labelled columns stay numeric.
 }
 \description{
 Reads xlsx/xls, csv, sav or dat files into a plain data frame. The file type

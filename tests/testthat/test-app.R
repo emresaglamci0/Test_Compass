@@ -85,3 +85,31 @@ test_that("paired design uses the difference and matches base R", {
     expect_equal(result()$p, ref)
   })
 })
+
+test_that("alternative selector reaches the test; k designs ignore it", {
+  file <- csv_of(ToothGrowth[, c("len", "supp")])
+  shiny::testServer(shiny::shinyAppDir(app_dir()), {
+    session$setInputs(file = file, design = "two", indep = "yes", paired = "no",
+                      y = "len", group = "supp", equal = "no", alpha = 0.05, alternative = "less")
+    expect_equal(result()$p, t.test(len ~ supp, ToothGrowth, alternative = "less")$p.value)
+  })
+})
+
+test_that("cleared alpha or mu gives a translated message", {
+  file <- csv_of(data.frame(x = c(1, 2, 3, 4, 5, 7)))
+  shiny::testServer(shiny::shinyAppDir(app_dir()), {
+    session$setInputs(lang = "tr", file = file, design = "one", indep = "yes", y = "x", mu = 0, alpha = NA)
+    expect_error(result(), tr("ui_need_numbers", "tr"), fixed = TRUE)
+    session$setInputs(alpha = 0.05, mu = NA)
+    expect_error(result(), tr("ui_need_numbers", "tr"), fixed = TRUE)
+  })
+})
+
+test_that("repeated-measures normality uses complete cases", {
+  m <- data.frame(a = c(1, 2, 3, 4, 5, NA), b = c(2, 3, 5, 4, 7, 100), c = c(3, 3, 4, 6, 8, 9))
+  file <- csv_of(m)
+  shiny::testServer(shiny::shinyAppDir(app_dir()), {
+    session$setInputs(file = file, design = "k", indep = "yes", paired = "yes", measures = c("a", "b", "c"))
+    expect_equal(sum(normality()$table$n), 15)
+  })
+})

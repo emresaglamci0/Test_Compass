@@ -20,8 +20,7 @@ test_that("anova matches base R", {
 test_that("kruskal matches reference", {
   r <- run_test("kruskal", y = pg$weight, group = pg$group)
   expect_equal(r$p, kruskal.test(weight ~ group, pg)$p.value)
-  expect_equal(r$effect$value, 0.2218, tolerance = 1e-4)
-  expect_equal(r$effect$value, rstatix::kruskal_effsize(pg, weight ~ group)$effsize)
+  expect_equal(r$effect$value, 0.27546, tolerance = 1e-4)
   expect_false(is.null(r$posthoc))
   expect_match(r$apa, "ε²")
 })
@@ -37,4 +36,10 @@ test_that("validation and NA handling", {
   expect_error(run_test("anova", y = c(1, 2, 3, 4, 5), group = c("a", "a", "b", "b", "c")))
   y <- pg$weight; y[1] <- NA
   expect_equal(run_test("anova", y = y, group = pg$group)$n_dropped, 1)
+})
+
+test_that("kruskal effect is epsilon-squared H/(n-1)", {
+  r <- run_test("kruskal", y = iris$Sepal.Length, group = iris$Species)
+  expect_equal(r$effect$value, unname(kruskal.test(Sepal.Length ~ Species, iris)$statistic) / 149)
+  expect_equal(r$effect$value, 0.6506, tolerance = 1e-4)
 })

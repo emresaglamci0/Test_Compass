@@ -67,3 +67,8 @@ test_that("sphericity violation applies Greenhouse-Geisser", {
   expect_match(r$notes, "Greenhouse-Geisser")
   expect_false(all(r$df == round(r$df)))
 })
+
+test_that("rm_anova effect name is translated", {
+  expect_equal(run_test("rm_anova", measures = m, lang = "tr")$effect$name, tr("eff_partial_eta2", "tr"))
+  expect_equal(run_test("rm_anova", measures = m)$effect$name, "partial \u03b7\u00b2")
+})

@@ -26,7 +26,7 @@ wilcox_result <- function(id, h, e, alpha, n_dropped, lang) {
 two_groups <- function(y, group, lang) {
   need_numeric(y, lang); need_arg(group, "group", lang)
   if (length(group) != length(y)) stop(tr("err_group_length", lang), call. = FALSE)
-  ok <- !is.na(y) & !is.na(group)
+  ok <- is.finite(y) & !is.na(group)
   g <- factor(group[ok])
   if (nlevels(g) != 2) stop(tr("err_two_levels", lang, nlevels(g)), call. = FALSE)
   if (any(table(g) < 2)) stop(tr("err_small_group", lang), call. = FALSE)
@@ -37,7 +37,9 @@ two_groups <- function(y, group, lang) {
 paired_long <- function(measures, lang) {
   need_arg(measures, "measures", lang)
   if (ncol(measures) != 2) stop(tr("err_two_cols", lang, ncol(measures)), call. = FALSE)
-  m <- measures[stats::complete.cases(measures), , drop = FALSE]
+  if (!all(vapply(measures, is.numeric, logical(1)))) stop(tr("err_not_numeric", lang), call. = FALSE)
+  m <- measures[stats::complete.cases(measures) & is.finite(measures[[1]]) & is.finite(measures[[2]]), , drop = FALSE]
+  if (nrow(m) < 2) stop(tr("err_small_group", lang), call. = FALSE)
   list(a = m[[1]], b = m[[2]], n_dropped = nrow(measures) - nrow(m),
        long = data.frame(y = c(m[[1]], m[[2]]),
                          g = factor(rep(names(m), each = nrow(m)), levels = names(m))))

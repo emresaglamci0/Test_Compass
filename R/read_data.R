@@ -11,9 +11,10 @@
 #'   `;` (Turkish/European files), else `.`.
 #' @param header Whether the first row holds column names.
 #' @param lang `"en"` or `"tr"`.
-#' @return A data frame. SPSS value labels become factors.
+#' @return A data frame. SPSS columns whose values all have value labels become
+#'   factors; other labelled columns stay numeric.
 #' @export
-read_data <- function(path, sheet = 1, sep = NULL, dec = ".", header = TRUE,
+read_data <- function(path, sheet = 1, sep = NULL, dec = NULL, header = TRUE,
                       lang = "en") {
   ext <- tolower(tools::file_ext(path))
   # Turkish Excel saves CSV as Windows-1254; fall back when not valid UTF-8
@@ -31,7 +32,9 @@ read_data <- function(path, sheet = 1, sep = NULL, dec = ".", header = TRUE,
     sav = {
       s <- haven::zap_formats(haven::read_sav(path))
       s[] <- lapply(s, function(x) {
-        if (haven::is.labelled(x)) haven::as_factor(x, levels = "labels") else haven::zap_labels(x)
+        # factor only when every value is labelled; else a stray label (99 = "missing") would NA real data
+        if (haven::is.labelled(x) && all(is.na(x) | x %in% attr(x, "labels"))) haven::as_factor(x, levels = "labels")
+        else haven::zap_labels(x)
       })
       s
     },

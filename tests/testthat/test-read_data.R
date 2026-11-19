@@ -73,3 +73,19 @@ test_that("cp1254 CSV with non-ASCII header detects separator without warnings",
   expect_equal(names(d), c("\u00c7al\u0131\u015fma", "puan"))
   expect_equal(d$puan, 1.5)
 })
+
+test_that("default dec auto-detects: semicolon CSV reads decimal comma", {
+  f <- withr::local_tempfile(fileext = ".csv")
+  writeLines(c("grup;puan", "A;1,5", "B;2,5"), f)
+  expect_equal(read_data(f)$puan, c(1.5, 2.5))
+})
+
+test_that("sav: partially labelled numeric stays numeric, fully labelled becomes factor", {
+  f <- withr::local_tempfile(fileext = ".sav")
+  haven::write_sav(data.frame(
+    age = haven::labelled(c(25, 30, 99), c(missing = 99)),
+    g = haven::labelled(c(1, 2, 1), c(Female = 1, Male = 2))), f)
+  d <- read_data(f)
+  expect_equal(d$age, c(25, 30, 99))
+  expect_equal(as.character(d$g), c("Female", "Male", "Female"))
+})

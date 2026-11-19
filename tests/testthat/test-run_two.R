@@ -67,3 +67,12 @@ test_that("tiny groups and non-numeric y give translated errors", {
   expect_error(run_test("t_one", y = c("a", "b")), tr("err_not_numeric"), fixed = TRUE)
   expect_error(run_test("t_one", y = c("a", "b"), lang = "tr"), tr("err_not_numeric", "tr"), fixed = TRUE)
 })
+
+test_that("paired guards and non-finite handling", {
+  expect_error(run_test("t_paired", measures = data.frame(a = c("x", "y", "z"), b = 1:3)), "numeric")
+  expect_error(run_test("t_paired", measures = data.frame(a = c(1, NA), b = c(2, 3))), "at least 2")
+  r <- run_test("mann_whitney", y = c(1, 2, 3, Inf, 5, 6, 7), group = c("a", "a", "a", "a", "b", "b", "b"))
+  expect_equal(r$n_dropped, 1)
+  r <- run_test("t_paired", measures = data.frame(a = c(1, 2, 3, Inf), b = c(2, 4, 5, 1)))
+  expect_equal(r$n_dropped, 1)
+})

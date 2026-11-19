@@ -73,6 +73,10 @@ ui <- fluidPage(
     tabPanelBody("result",
       h3(L("step_result")),
       numericInput("alpha", L("ui_alpha"), 0.05, min = 0.001, max = 0.5, step = 0.01),
+      conditionalPanel("input.design != 'k'",
+        radioButtons("alternative", L("ui_alternative"), inline = TRUE,
+                     choiceNames = list(L("alt_two"), L("alt_less"), L("alt_greater")),
+                     choiceValues = c("two.sided", "less", "greater"))),
       uiOutput("suggest_ui"),
       h4(L("ui_result_table")),
       tableOutput("result_table"),
@@ -135,6 +139,7 @@ server <- function(input, output, session) {
       if (des == "two") validate(need(length(ms) == 2, tr("ui_need_two_cols", l)))
       else validate(need(length(ms) >= 3, tr("ui_need_k_cols", l)))
       m <- d[ms]
+      m <- m[rowSums(is.finite(as.matrix(m))) == ncol(m), , drop = FALSE]  # same rows the tests use
       p <- if (des == "two") list(measures = m, nx = m[[1]] - m[[2]]) else
         list(measures = m, nx = unlist(m, use.names = FALSE),
              ngroup = factor(rep(ms, each = nrow(m)), levels = ms))
@@ -180,9 +185,14 @@ server <- function(input, output, session) {
   })
   output$show_levene <- reactive(tryCatch(show_levene(), error = function(e) FALSE))
   outputOptions(output, "show_levene", suspendWhenHidden = FALSE)
+  alpha <- reactive({
+    a <- input$alpha %||% 0.05
+    validate(need(is.finite(a) && a > 0 && a < 1, tr("ui_need_numbers", lang())))
+    a
+  })
   levene <- reactive({
     req(show_levene()); p <- prep()
-    safe(check_variance(p$y, p$group, lang = lang()))
+    safe(check_variance(p$y, p$group, alpha = alpha(), lang = lang()))
   })
   # Preselect only when the suggestion changes, so a language switch keeps the student's choice.
   last_suggested <- reactiveVal(NULL)
@@ -209,8 +219,11 @@ server <- function(input, output, session) {
   result <- reactive({
     s <- suggestion(); p <- prep()
     validate(need(s$test != "none", tr("stop_not_independent", lang())))
+    mu <- input$mu %||% 0
+    validate(need(is.finite(mu), tr("ui_need_numbers", lang())))
+    alt <- if (p$design == "k") "two.sided" else input$alternative %||% "two.sided"
     safe(run_test(s$test, y = p$y, group = p$group, measures = p$measures,
-                  mu = input$mu %||% 0, alpha = input$alpha %||% 0.05, lang = lang()))
+                  mu = mu, alpha = alpha(), alternative = alt, lang = lang()))
   })
   output$suggest_ui <- renderUI({
     s <- suggestion(); l <- lang(); n <- length(s$reasons)

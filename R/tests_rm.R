@@ -22,7 +22,7 @@ run_rm_anova <- function(measures, alpha, lang, ...) {
   note <- if (is.null(sph)) NULL else
     tr(if (isTRUE(sph$p < 0.05)) "sphericity_corrected" else "sphericity_met", lang,
        fmt_num(sph$W, 2, lang), fmt_p(sph$p, lang))
-  eff <- list(name = "partial \u03b7\u00b2", value = pes, magnitude_key = interpret_effect(pes, "eta2"))
+  eff <- list(name = tr("eff_partial_eta2", lang), value = pes, magnitude_key = interpret_effect(pes, "eta2"))
   apa <- tr("apa_f_pes", lang, fmt_df(df[1], lang), fmt_df(df[2], lang), fmt_num(f, 2, lang),
             fmt_p(p, lang), fmt_num(pes, 2, lang))
   ph <- if (p < alpha) as.data.frame(rstatix::pairwise_t_test(

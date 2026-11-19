@@ -43,7 +43,7 @@ run_welch_anova <- function(y, group, alpha, lang, ...) {
 run_kruskal <- function(y, group, alpha, lang, ...) {
   s <- k_groups(y, group, lang)
   h <- stats::kruskal.test(y ~ g, s$d)
-  e <- rstatix::kruskal_effsize(s$d, y ~ g)$effsize
+  e <- unname(h$statistic / (length(s$y) - 1))  # epsilon-squared
   eff <- list(name = "\u03b5\u00b2", value = e, magnitude_key = interpret_effect(e, "eta2"))
   apa <- tr("apa_kw", lang, fmt_df(h$parameter, lang), fmt_num(h$statistic, 2, lang),
             fmt_p(h$p.value, lang), fmt_num(e, 2, lang))
