@@ -1,0 +1,14 @@
+Package: testcompass
+Title: Guided Hypothesis Testing for Students (English/Turkish)
+Version: 0.0.0.9000
+Authors@R: person("testcompass", "authors", role = c("aut", "cre"), email = "noreply@example.com")
+Description: Guides students through hypothesis testing: reads data, checks
+    assumptions, suggests a parametric or nonparametric test, runs it and
+    reports the result with an effect size. Bilingual (English/Turkish).
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Imports: readxl, haven, nortest, rstatix, car, shiny, graphics, stats, utils
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.1

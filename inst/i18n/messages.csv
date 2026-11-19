@@ -1,0 +1,7 @@
+"key","en","tr"
+"app_title","testcompass","testcompass"
+"n_dropped","%d observations removed due to missing values.","Eksik değer nedeniyle %d gözlem çıkarıldı."
+"effect_negligible","negligible","ihmal edilebilir"
+"effect_small","small","küçük"
+"effect_medium","medium","orta"
+"effect_large","large","büyük"
