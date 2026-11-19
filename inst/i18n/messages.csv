@@ -56,3 +56,5 @@
 "test_kruskal","Kruskal-Wallis test","Kruskal-Wallis testi"
 "test_rm_anova","repeated-measures ANOVA","tekrarlı ölçümler ANOVA"
 "test_friedman","Friedman test","Friedman testi"
+"err_few_groups","At least two groups and more observations than groups are needed for Levene's test.","Levene testi için en az iki grup ve grup sayısından fazla gözlem gerekir."
+"err_flag","%s must be a single TRUE or FALSE.","%s tek bir TRUE veya FALSE olmalıdır."

@@ -24,3 +24,16 @@ test_that("suggest_test edge rules", {
   expect_error(suggest_test("k", TRUE, FALSE, ok))
   expect_error(suggest_test("two", TRUE, FALSE, list(all_normal = TRUE)), "check_normality")
 })
+
+test_that("equal_var is ignored off the independent parametric path", {
+  for (cs in list(list("two", FALSE, bad, "mann_whitney"), list("k", FALSE, bad, "kruskal"),
+                  list("two", TRUE, ok, "t_paired"), list("k", TRUE, ok, "rm_anova"),
+                  list("one", FALSE, ok, "t_one"), list("one", FALSE, bad, "wilcox_one")))
+    expect_equal(suggest_test(cs[[1]], TRUE, cs[[2]], cs[[3]], equal_var = FALSE)$test, cs[[4]])
+})
+
+test_that("flags are validated", {
+  expect_error(suggest_test("one", NA, normality = ok), "independent_obs")
+  expect_error(suggest_test("one", TRUE, paired = c(TRUE, FALSE), normality = ok), "paired")
+  expect_error(suggest_test("one", "yes", normality = ok, lang = "tr"), "TRUE veya FALSE")
+})

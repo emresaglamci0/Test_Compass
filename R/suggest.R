@@ -12,8 +12,12 @@
 suggest_test <- function(design = c("one", "two", "k"), independent_obs, paired = FALSE,
                          normality, equal_var = NULL, lang = "en") {
   design <- match.arg(design)
+  for (a in c("independent_obs", "paired")) {
+    v <- get(a)
+    if (!(is.logical(v) && length(v) == 1 && !is.na(v))) stop(tr("err_flag", lang, a), call. = FALSE)
+  }
   if (!inherits(normality, "tc_normality")) stop(tr("err_not_normality", lang), call. = FALSE)
-  if (!isTRUE(independent_obs))
+  if (!independent_obs)
     return(list(test = "none", parametric = NA, reasons = tr("stop_not_independent", lang)))
   par <- isTRUE(normality$all_normal)
   indep_groups <- design != "one" && !paired
