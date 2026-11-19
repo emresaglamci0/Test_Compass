@@ -1,5 +1,10 @@
 need <- function(x, what, lang) if (is.null(x)) stop(tr("err_need_input", lang, what), call. = FALSE)
 
+need_numeric <- function(y, lang) {
+  need(y, "y", lang)
+  if (!is.numeric(y)) stop(tr("err_not_numeric", lang), call. = FALSE)
+}
+
 fmt_df <- function(df, lang) fmt_num(df, if (all(df == round(df))) 0 else 2, lang)
 
 # Shared by the t tests: `h` is a t.test result, `d` the cohens_d tibble.
@@ -12,18 +17,19 @@ t_result <- function(id, h, d, alpha, n_dropped, lang) {
 
 wilcox_result <- function(id, h, e, alpha, n_dropped, lang) {
   eff <- list(name = "r", value = unname(e$effsize), magnitude_key = interpret_effect(e$effsize, "r"))
-  apa <- tr("apa_wilcox", lang, fmt_num(h$statistic, 2, lang), fmt_p(h$p.value, lang),
+  apa <- tr("apa_wilcox", lang, names(h$statistic), fmt_num(h$statistic, 2, lang), fmt_p(h$p.value, lang),
             fmt_num(e$effsize, 2, lang))
   new_tc_result(id, h$statistic, NULL, h$p.value, eff, apa, alpha, n_dropped, lang = lang)
 }
 
 # Two complete-case groups: list(y, g (2-level factor), n_dropped).
 two_groups <- function(y, group, lang) {
-  need(y, "y", lang); need(group, "group", lang)
+  need_numeric(y, lang); need(group, "group", lang)
   if (length(group) != length(y)) stop(tr("err_group_length", lang), call. = FALSE)
   ok <- !is.na(y) & !is.na(group)
   g <- factor(group[ok])
   if (nlevels(g) != 2) stop(tr("err_two_levels", lang, nlevels(g)), call. = FALSE)
+  if (any(table(g) < 2)) stop(tr("err_small_group", lang), call. = FALSE)
   list(y = y[ok], g = g, n_dropped = sum(!ok))
 }
 
@@ -38,7 +44,7 @@ paired_long <- function(measures, lang) {
 }
 
 run_t_one <- function(y, mu, alpha, alternative, lang, ...) {
-  need(y, "y", lang)
+  need_numeric(y, lang)
   x <- y[!is.na(y)]
   h <- stats::t.test(x, mu = mu, alternative = alternative, conf.level = 1 - alpha)
   d <- rstatix::cohens_d(data.frame(y = x), y ~ 1, mu = mu)
@@ -46,7 +52,7 @@ run_t_one <- function(y, mu, alpha, alternative, lang, ...) {
 }
 
 run_wilcox_one <- function(y, mu, alpha, alternative, lang, ...) {
-  need(y, "y", lang)
+  need_numeric(y, lang)
   x <- y[!is.na(y)]
   h <- suppressWarnings(stats::wilcox.test(x, mu = mu, alternative = alternative, conf.level = 1 - alpha))
   e <- suppressWarnings(rstatix::wilcox_effsize(data.frame(y = x), y ~ 1, mu = mu))

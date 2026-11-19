@@ -37,3 +37,33 @@ test_that("print works and unknown test errors", {
   expect_output(print(r), "Welch")
   expect_error(run_test("nope"), "Unknown")
 })
+test_that("APA uses the real statistic name", {
+  m <- data.frame(a = sleep$extra[1:10], b = sleep$extra[11:20])
+  expect_match(run_test("wilcox_one", y = sleep$extra, mu = 1)$apa, "^V = ")
+  expect_match(run_test("wilcox_paired", measures = m)$apa, "^V = ")
+  expect_match(run_test("mann_whitney", y = sleep$extra, group = sleep$group)$apa, "^W = ")
+})
+test_that("effect sizes equal rstatix / hand computation", {
+  y <- sleep$extra; g <- sleep$group
+  m <- data.frame(a = y[1:10], b = y[11:20])
+  long <- data.frame(y = c(m$a, m$b), g = factor(rep(c("a", "b"), each = 10)))
+  d <- function(r) unname(r$effect$value)
+  expect_equal(d(run_test("t_student", y = y, group = g)),
+               unname(rstatix::cohens_d(sleep, extra ~ group, var.equal = TRUE)$effsize))
+  expect_equal(d(run_test("t_welch", y = y, group = g)),
+               unname(rstatix::cohens_d(sleep, extra ~ group)$effsize))
+  expect_equal(d(run_test("t_one", y = y, mu = 1)), (mean(y) - 1) / sd(y))
+  expect_equal(d(run_test("t_paired", measures = m)), mean(m$a - m$b) / sd(m$a - m$b))
+  expect_equal(d(run_test("mann_whitney", y = y, group = g)),
+               unname(suppressWarnings(rstatix::wilcox_effsize(sleep, extra ~ group))$effsize))
+  expect_equal(d(run_test("wilcox_one", y = y, mu = 1)),
+               unname(suppressWarnings(rstatix::wilcox_effsize(data.frame(y = y), y ~ 1, mu = 1))$effsize))
+  expect_equal(d(run_test("wilcox_paired", measures = m)),
+               unname(suppressWarnings(rstatix::wilcox_effsize(long, y ~ g, paired = TRUE))$effsize))
+})
+test_that("tiny groups and non-numeric y give translated errors", {
+  expect_error(run_test("t_student", y = c(1, 2, 3), group = c("a", "a", "b")),
+               tr("err_small_group"), fixed = TRUE)
+  expect_error(run_test("t_one", y = c("a", "b")), tr("err_not_numeric"), fixed = TRUE)
+  expect_error(run_test("t_one", y = c("a", "b"), lang = "tr"), tr("err_not_numeric", "tr"), fixed = TRUE)
+})
