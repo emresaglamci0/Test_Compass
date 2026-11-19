@@ -42,6 +42,7 @@ fmt_num <- function(x, digits = 2, lang = "en") {
 #' @return `"= .031"` or `"< .001"` (Turkish: decimal comma, leading zero).
 #' @export
 fmt_p <- function(p, lang = "en") {
+  if (is.na(p)) return("NA")
   if (p < 0.001) return(if (lang == "tr") "< 0,001" else "< .001")
   s <- fmt_num(p, 3, lang)
   paste("=", if (lang == "tr") s else sub("^0", "", s))

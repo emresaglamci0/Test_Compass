@@ -11,6 +11,7 @@ test_that("number formatting follows language", {
   expect_equal(fmt_num(1.234, 2, "tr"), "1,23")
   expect_equal(fmt_p(0.0312, "en"), "= .031")
   expect_equal(fmt_p(0.0004, "tr"), "< 0,001")
+  expect_equal(fmt_p(NA_real_, "en"), "NA"); expect_equal(fmt_p(NA, "tr"), "NA")
   expect_equal(interpret_effect(0.55, "d"), "effect_medium")
   expect_equal(interpret_effect(-0.9, "d"), "effect_large")
 })
