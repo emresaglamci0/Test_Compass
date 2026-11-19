@@ -34,3 +34,25 @@ test_that("unknown extension errors", {
   expect_error(read_data("x.txt"), "txt")
   expect_error(read_data("x.txt", lang = "tr"), "txt")
 })
+
+test_that("reads cp1254 CSV (Turkish Excel default)", {
+  f <- withr::local_tempfile(fileext = ".csv")
+  txt <- "grup;puan\n\u00c7al\u0131\u015fma;1,5\n\u0130\u015f;2,5\n"
+  writeBin(iconv(txt, "UTF-8", "CP1254", toRaw = TRUE)[[1]], f)
+  d <- read_data(f, dec = ",")
+  expect_equal(d$grup, c("\u00c7al\u0131\u015fma", "\u0130\u015f"))
+  expect_equal(d$puan, c(1.5, 2.5))
+})
+
+test_that("empty csv gives translated error", {
+  f <- withr::local_tempfile(fileext = ".csv")
+  file.create(f)
+  expect_error(read_data(f), tr("err_empty_file"), fixed = TRUE)
+  expect_error(read_data(f, lang = "tr"), tr("err_empty_file", "tr"), fixed = TRUE)
+})
+
+test_that("uppercase extension works", {
+  f <- withr::local_tempfile(fileext = ".CSV")
+  writeLines(c("a,b", "1,2"), f)
+  expect_equal(nrow(read_data(f)), 1)
+})

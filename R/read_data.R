@@ -15,12 +15,16 @@
 read_data <- function(path, sheet = 1, sep = NULL, dec = ".", header = TRUE,
                       lang = "en") {
   ext <- tolower(tools::file_ext(path))
+  # Turkish Excel saves CSV as Windows-1254; fall back when not valid UTF-8
+  enc <- function() if (all(validUTF8(readLines(path, warn = FALSE)))) "UTF-8" else "CP1254"
   d <- switch(ext,
     xlsx = , xls = readxl::read_excel(path, sheet = sheet, col_names = header),
     csv = {
-      if (is.null(sep)) sep <- if (grepl(";", readLines(path, 1, warn = FALSE), fixed = TRUE)) ";" else ","
+      first <- readLines(path, 1, warn = FALSE)
+      if (length(first) == 0) stop(tr("err_empty_file", lang), call. = FALSE)
+      if (is.null(sep)) sep <- if (grepl(";", first, fixed = TRUE)) ";" else ","
       utils::read.csv(path, sep = sep, dec = dec, header = header,
-                      fileEncoding = "UTF-8", check.names = FALSE)
+                      fileEncoding = enc(), check.names = FALSE)
     },
     sav = {
       s <- haven::zap_formats(haven::read_sav(path))
@@ -30,7 +34,7 @@ read_data <- function(path, sheet = 1, sep = NULL, dec = ".", header = TRUE,
       s
     },
     dat = utils::read.table(path, sep = if (is.null(sep)) "" else sep, dec = dec,
-                            header = header),
+                            header = header, fileEncoding = enc()),
     stop(tr("err_file_type", lang, ext), call. = FALSE)
   )
   as.data.frame(d)
