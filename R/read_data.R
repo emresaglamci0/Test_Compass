@@ -7,7 +7,8 @@
 #' @param sheet Sheet for Excel files.
 #' @param sep Field separator for csv/dat. `NULL` auto-detects (csv: `;` if the
 #'   first line contains one, else `,`; dat: whitespace).
-#' @param dec Decimal mark for csv/dat.
+#' @param dec Decimal mark for csv/dat. `NULL` picks `,` when the separator is
+#'   `;` (Turkish/European files), else `.`.
 #' @param header Whether the first row holds column names.
 #' @param lang `"en"` or `"tr"`.
 #' @return A data frame. SPSS value labels become factors.
@@ -23,6 +24,7 @@ read_data <- function(path, sheet = 1, sep = NULL, dec = ".", header = TRUE,
       first <- readLines(path, 1, warn = FALSE)
       if (length(first) == 0) stop(tr("err_empty_file", lang), call. = FALSE)
       if (is.null(sep)) sep <- if (grepl(";", first, fixed = TRUE, useBytes = TRUE)) ";" else ","
+      if (is.null(dec)) dec <- if (sep == ";") "," else "."
       utils::read.csv(path, sep = sep, dec = dec, header = header,
                       fileEncoding = enc(), check.names = FALSE)
     },
@@ -33,7 +35,8 @@ read_data <- function(path, sheet = 1, sep = NULL, dec = ".", header = TRUE,
       })
       s
     },
-    dat = utils::read.table(path, sep = if (is.null(sep)) "" else sep, dec = dec,
+    dat = utils::read.table(path, sep = if (is.null(sep)) "" else sep,
+                            dec = if (!is.null(dec)) dec else if (identical(sep, ";")) "," else ".",
                             header = header, fileEncoding = enc()),
     stop(tr("err_file_type", lang, ext), call. = FALSE)
   )

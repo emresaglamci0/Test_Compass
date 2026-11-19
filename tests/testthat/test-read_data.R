@@ -6,6 +6,14 @@ test_that("reads Turkish CSV", {
   expect_equal(d$puan, c(1.5, 2.5))
 })
 
+test_that("dec = NULL follows the separator", {
+  f <- withr::local_tempfile(fileext = ".csv")
+  writeLines(c("grup;puan", "A;1,5", "B;2,5"), f)
+  expect_equal(read_data(f, dec = NULL)$puan, c(1.5, 2.5))
+  writeLines(c("grup,puan", "A,1.5", "B,2.5"), f)
+  expect_equal(read_data(f, dec = NULL)$puan, c(1.5, 2.5))
+})
+
 test_that("reads dat whitespace", {
   f <- withr::local_tempfile(fileext = ".dat")
   writeLines(c("g y", "A 1", "B 2"), f)

@@ -14,7 +14,8 @@ read_data(path, sheet = 1, sep = NULL, dec = ".", header = TRUE, lang = "en")
 \item{sep}{Field separator for csv/dat. \code{NULL} auto-detects (csv: \verb{;} if the
 first line contains one, else \verb{,}; dat: whitespace).}
 
-\item{dec}{Decimal mark for csv/dat.}
+\item{dec}{Decimal mark for csv/dat. \code{NULL} picks \verb{,} when the separator is
+\verb{;} (Turkish/European files), else \code{.}.}
 
 \item{header}{Whether the first row holds column names.}
 

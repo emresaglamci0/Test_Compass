@@ -130,3 +130,7 @@
 "col_skewness","Skewness","Çarpıklık"
 "col_kurtosis","Excess kurtosis","Fazla basıklık"
 "col_normal","Normal (±1 rule)","Normal (±1 kuralı)"
+"col_group1","Group 1","Grup 1"
+"col_group2","Group 2","Grup 2"
+"col_difference","Mean difference","Ortalama farkı"
+"col_p_adj","Adjusted p","Düzeltilmiş p"

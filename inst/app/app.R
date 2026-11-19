@@ -30,7 +30,9 @@ ui <- fluidPage(
         radioButtons("sep", L("ui_sep"), inline = TRUE,
                      choiceNames = list(L("ui_sep_auto"), ",", ";", L("ui_sep_tab")),
                      choiceValues = c("auto", ",", ";", "\t")),
-        radioButtons("dec", L("ui_dec"), c(".", ","), inline = TRUE)),
+        radioButtons("dec", L("ui_dec"), inline = TRUE,
+                     choiceNames = list(L("ui_sep_auto"), ".", ","),
+                     choiceValues = c("auto", ".", ","))),
       h4(L("ui_preview")),
       tableOutput("preview")
     ),
@@ -74,8 +76,7 @@ ui <- fluidPage(
       uiOutput("suggest_ui"),
       h4(L("ui_result_table")),
       tableOutput("result_table"),
-      h4(L("ui_posthoc")),
-      tableOutput("posthoc"),
+      conditionalPanel("output.has_posthoc", h4(L("ui_posthoc")), tableOutput("posthoc")),
       uiOutput("result_text")
     )
   ),
@@ -87,8 +88,10 @@ ui <- fluidPage(
 server <- function(input, output, session) {
   lang <- reactive(input$lang %||% getShinyOption("testcompass.lang", "en"))
   for (i in seq_along(label_keys)) local({
-    key <- label_keys[i]
-    output[[paste0("lbl", i)]] <- renderText(tr(key, lang()))
+    key <- label_keys[i]; id <- paste0("lbl", i)
+    output[[id]] <- renderText(tr(key, lang()))
+    # labels in hidden wizard tabs must be ready the moment the tab shows
+    outputOptions(output, id, suspendWhenHidden = FALSE)
   })
   # Show a core error (already translated) to the student instead of crashing.
   safe <- function(expr) tryCatch(expr, error = function(e) {
@@ -102,10 +105,9 @@ server <- function(input, output, session) {
   outputOptions(output, "ext", suspendWhenHidden = FALSE)
   dat <- reactive({
     req(input$file)
-    sep <- input$sep %||% "auto"
+    auto <- function(v) if (identical(v %||% "auto", "auto")) NULL else v
     safe(read_data(input$file$datapath, sheet = input$sheet %||% 1,
-                   sep = if (sep == "auto") NULL else sep, dec = input$dec %||% ".",
-                   lang = lang()))
+                   sep = auto(input$sep), dec = auto(input$dec), lang = lang()))
   })
   output$preview <- renderTable(utils::head(dat(), 10))
   observeEvent(dat(), {
@@ -163,13 +165,15 @@ server <- function(input, output, session) {
     tagList(h5(tr("ui_notes", l)), tags$ul(lapply(nr$notes, tags$li)),
             tags$p(tags$strong(tr(if (nr$all_normal) "nrm_all_normal" else "nrm_not_all_normal", l))))
   })
+  # Up to 2 panels per row, 300 px per row.
+  hist_groups <- reactive({ g <- prep()$ngroup; if (is.null(g)) 1L else nlevels(factor(g)) })
   output$hist <- renderPlot({
     p <- prep(); l <- lang(); curve <- isTRUE(input$curve)
     if (is.null(p$ngroup)) return(plot_histogram(p$nx, curve, lang = l))
-    g <- factor(p$ngroup)
-    graphics::par(mfrow = grDevices::n2mfrow(nlevels(g)))
+    g <- factor(p$ngroup); k <- nlevels(g)
+    graphics::par(mfrow = c(ceiling(k / 2), min(k, 2)))
     for (lv in levels(g)) plot_histogram(p$nx[g == lv], curve, main = lv, lang = l)
-  })
+  }, height = function() 300 * ceiling(tryCatch(hist_groups(), error = function(e) 1L) / 2))
   show_levene <- reactive({
     p <- prep()
     p$design != "one" && !p$paired && isTRUE(normality()$all_normal)
@@ -180,8 +184,15 @@ server <- function(input, output, session) {
     req(show_levene()); p <- prep()
     safe(check_variance(p$y, p$group, lang = lang()))
   })
-  observeEvent(levene(), updateRadioButtons(
-    session, "equal", selected = if (levene()$equal_suggested) "yes" else "no"))
+  # Preselect only when the suggestion changes, so a language switch keeps the student's choice.
+  last_suggested <- reactiveVal(NULL)
+  observeEvent(levene(), {
+    eq <- levene()$equal_suggested
+    if (!identical(eq, last_suggested())) {
+      last_suggested(eq)
+      updateRadioButtons(session, "equal", selected = if (eq) "yes" else "no")
+    }
+  })
   output$levene <- renderText({
     v <- levene(); l <- lang()
     paste(tr("lev_result", l, fmt_num(v$df1, 0, l), fmt_num(v$df2, 0, l),
@@ -218,7 +229,23 @@ server <- function(input, output, session) {
                     tr("lbl_effect", l), tr("ui_magnitude", l))
     as.data.frame(out, check.names = FALSE)
   })
-  output$posthoc <- renderTable(result()$posthoc, digits = 3)
+  # rstatix post-hoc tables differ by test; all have group1, group2, p.adj and
+  # either estimate (Tukey, Games-Howell) or statistic (Dunn, pairwise t/Wilcoxon).
+  posthoc_table <- reactive({
+    ph <- result()$posthoc; l <- lang()
+    if (is.null(ph)) return(NULL)
+    est <- if ("estimate" %in% names(ph)) "estimate" else "statistic"
+    out <- list(ph$group1, ph$group2, fmt_num(ph[[est]], 2, l),
+                vapply(ph$p.adj, function(x) sub("^= ", "", fmt_p(x, l)), ""))
+    names(out) <- c(tr("col_group1", l), tr("col_group2", l),
+                    tr(if (est == "estimate") "col_difference" else "lbl_statistic", l),
+                    tr("col_p_adj", l))
+    as.data.frame(out, check.names = FALSE)
+  })
+  output$posthoc <- renderTable(posthoc_table())
+  has_posthoc <- reactive(tryCatch(!is.null(result()$posthoc), error = function(e) FALSE))
+  output$has_posthoc <- has_posthoc
+  outputOptions(output, "has_posthoc", suspendWhenHidden = FALSE)
   output$result_text <- renderUI({
     r <- result(); l <- lang()
     tagList(

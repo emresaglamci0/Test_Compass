@@ -31,6 +31,38 @@ test_that("two independent samples (ToothGrowth): t path follows the student's v
   })
 })
 
+test_that("fewer than 3 usable values gives a translated validation error", {
+  file <- csv_of(data.frame(x = c(1, 2, NA, NA)))
+  shiny::testServer(shiny::shinyAppDir(app_dir()), {
+    session$setInputs(lang = "tr", file = file, design = "one", indep = "yes", y = "x")
+    expect_error(normality(), tr("ui_need_values", "tr"), fixed = TRUE)
+  })
+})
+
+test_that("automatic separator and decimal read a Turkish CSV", {
+  p <- withr::local_tempfile(fileext = ".csv")
+  writeLines(c("grup;puan", "A;12,5", "B;7,25", "A;3,5"), p)
+  shiny::testServer(shiny::shinyAppDir(app_dir()), {
+    session$setInputs(file = data.frame(name = "x.csv", size = 1, type = "text/csv", datapath = p),
+                      sep = "auto", dec = "auto")
+    expect_equal(dat()$puan, c(12.5, 7.25, 3.5))
+    session$setInputs(dec = ".")
+    expect_false(is.numeric(dat()$puan))
+  })
+})
+
+test_that("post-hoc table is translated and formatted per language", {
+  file <- csv_of(PlantGrowth)
+  shiny::testServer(shiny::shinyAppDir(app_dir()), {
+    session$setInputs(lang = "tr", file = file, design = "k", indep = "yes", paired = "no",
+                      y = "weight", group = "group", equal = "yes", alpha = 0.05)
+    ph <- posthoc_table()
+    expect_equal(names(ph), c("Grup 1", "Grup 2", "Ortalama farkı", "Düzeltilmiş p"))
+    expect_true(all(grepl(",", ph[["Ortalama farkı"]])))
+    expect_true(has_posthoc())
+  })
+})
+
 test_that("not independent stops with no test", {
   file <- csv_of(sleep[, c("extra", "group")])
   shiny::testServer(shiny::shinyAppDir(app_dir()), {
