@@ -56,3 +56,12 @@ test_that("uppercase extension works", {
   writeLines(c("a,b", "1,2"), f)
   expect_equal(nrow(read_data(f)), 1)
 })
+
+test_that("cp1254 CSV with non-ASCII header detects separator without warnings", {
+  f <- withr::local_tempfile(fileext = ".csv")
+  txt <- "\u00c7al\u0131\u015fma;puan\nA;1,5\n"
+  writeBin(iconv(txt, "UTF-8", "CP1254", toRaw = TRUE)[[1]], f)
+  expect_no_warning(d <- read_data(f, dec = ","))
+  expect_equal(names(d), c("\u00c7al\u0131\u015fma", "puan"))
+  expect_equal(d$puan, 1.5)
+})

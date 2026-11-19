@@ -22,7 +22,7 @@ read_data <- function(path, sheet = 1, sep = NULL, dec = ".", header = TRUE,
     csv = {
       first <- readLines(path, 1, warn = FALSE)
       if (length(first) == 0) stop(tr("err_empty_file", lang), call. = FALSE)
-      if (is.null(sep)) sep <- if (grepl(";", first, fixed = TRUE)) ";" else ","
+      if (is.null(sep)) sep <- if (grepl(";", first, fixed = TRUE, useBytes = TRUE)) ";" else ","
       utils::read.csv(path, sep = sep, dec = dec, header = header,
                       fileEncoding = enc(), check.names = FALSE)
     },
