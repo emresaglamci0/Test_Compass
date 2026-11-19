@@ -1,0 +1,75 @@
+# testcompass
+
+[Türkçe](README.tr.md)
+
+**testcompass** guides undergraduate and graduate students through hypothesis testing. It reads the data, checks the assumptions, suggests a parametric or nonparametric test, runs it, and reports the result with an effect size and an APA-style sentence. Every step explains *why* a decision was made, so students learn the reasoning while getting results they can use in a thesis or assignment.
+
+The whole interface and all output are available in English (default) and Turkish.
+
+## Installation
+
+```r
+# install.packages("remotes")
+remotes::install_github("<github-user>/testcompass")
+```
+
+Requires R 4.4.0 or later.
+
+## Shiny app
+
+```r
+testcompass::run_app()            # English
+testcompass::run_app(lang = "tr") # Turkish
+```
+
+The app is a four-step wizard:
+
+1. **Data**: load an Excel (.xlsx/.xls), CSV, SPSS (.sav) or .dat file. Rows are cases and columns are variables. Separator, decimal mark and encoding are detected automatically, including Turkish CSV files saved by Excel. SPSS value labels are kept.
+2. **Design**: choose one sample, two samples or three or more samples. You answer whether the observations are independent, and whether the measurements are paired or independent.
+3. **Assumptions**: the app assesses normality and shows a histogram with an optional normal curve. For independent groups it also runs Levene's test and suggests an answer, but you make the final choice about equal variances.
+4. **Result**: the suggested test with its reasons, the test statistic, p value, effect size, post-hoc comparisons, an APA sentence, and a plain-language explanation.
+
+## How decisions are made
+
+**Normality.** The data are treated as normal when skewness and excess kurtosis are both within **±1**. The app also reports Shapiro-Wilk, Kolmogorov-Smirnov and Lilliefors tests, with notes that depend on sample size. When a test disagrees with the ±1 rule, the app explains why that can happen. Normality is checked:
+
+- per group, for independent groups;
+- on the differences, for paired data;
+- per measurement, for repeated measures.
+
+**Independence.** If you answer that the observations are not independent, the analysis stops and the app explains why.
+
+**Test map**
+
+| Situation | Parametric | Nonparametric | Post-hoc |
+|---|---|---|---|
+| One sample vs μ₀ | One-sample t | Wilcoxon signed-rank | — |
+| Two independent groups | Student t / Welch t | Mann-Whitney U | — |
+| Two paired measurements | Paired t | Wilcoxon signed-rank | — |
+| 3+ independent groups | ANOVA / Welch ANOVA | Kruskal-Wallis | Tukey / Games-Howell; Dunn (Holm) |
+| 3+ repeated measurements | Repeated-measures ANOVA (Greenhouse-Geisser if needed) | Friedman | Bonferroni pairwise |
+
+Effect sizes are Cohen's d, r, η², ε², partial η² and Kendall's W. Post-hoc tests run only when the overall test is significant. All numbers follow R's default settings.
+
+## Console use
+
+Every step is also a plain R function, which is useful for reproducible thesis scripts:
+
+```r
+library(testcompass)
+
+d   <- PlantGrowth                      # or read_data("data.xlsx")
+nrm <- check_normality(d$weight, d$group)
+lev <- check_variance(d$weight, d$group)
+s   <- suggest_test("k", independent_obs = TRUE, paired = FALSE,
+                    normality = nrm, equal_var = lev$equal_suggested)
+s$test                                  # "anova"
+r   <- run_test(s$test, y = d$weight, group = d$group)
+r$apa                                   # "F(2, 27) = 4.85, p = .016, η² = 0.26"
+```
+
+Pass `lang = "tr"` to any function to get Turkish output.
+
+## License
+
+MIT © Emre Sağlamcı
