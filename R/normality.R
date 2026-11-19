@@ -27,7 +27,8 @@ skew_kurt <- function(x) {
 #' @export
 check_normality <- function(x, group = NULL, lang = "en") {
   if (!is.numeric(x)) stop(tr("err_not_numeric", lang), call. = FALSE)
-  keep <- !is.na(x) & (is.null(group) | !is.na(if (is.null(group)) x else group))
+  if (!is.null(group) && length(group) != length(x)) stop(tr("err_group_length", lang), call. = FALSE)
+  keep <- is.finite(x) & (if (is.null(group)) TRUE else !is.na(group))
   n_dropped <- sum(!keep)
   x <- x[keep]
   if (is.null(group)) {
@@ -42,7 +43,6 @@ check_normality <- function(x, group = NULL, lang = "en") {
     v <- x[g == l]; n <- length(v)
     const <- n < 2 || stats::sd(v) == 0
     sk <- if (const || n < 4) c(skewness = NA_real_, kurtosis = NA_real_) else skew_kurt(v)
-    if (const) sk[] <- NA_real_
     sw <- if (!const && n >= 3 && n <= 5000) stats::shapiro.test(v)$p.value else NA_real_
     ks <- if (!const) suppressWarnings(stats::ks.test(v, "pnorm", mean(v), stats::sd(v))$p.value) else NA_real_
     li <- if (!const && n >= 5) nortest::lillie.test(v)$p.value else NA_real_
@@ -63,15 +63,15 @@ check_normality <- function(x, group = NULL, lang = "en") {
     notes <- c(notes, tr(if (n < 30) "n_lt30" else if (n < 50) "n_lt50" else if (n < 300) "n_ge50" else "n_ge300", lang, l))
     if (is.na(r$sw_p)) notes <- c(notes, tr("sw_not_applicable", lang, l))
     ps <- c(sw_p = r$sw_p, ks_p = r$ks_p, lillie_p = r$lillie_p)
+    nm <- c(sw_p = "Shapiro-Wilk", ks_p = "Kolmogorov-Smirnov", lillie_p = "Lilliefors")
     if (r$normal && any(ps < 0.05, na.rm = TRUE)) {
-      nm <- c(sw_p = "Shapiro-Wilk", ks_p = "Kolmogorov-Smirnov", lillie_p = "Lilliefors")
-      sig <- names(ps)[which(ps < 0.05)]
-      notes <- c(notes, tr("test_disagree", lang, l, paste(nm[sig], collapse = ", ")))
+      notes <- c(notes, tr("test_disagree", lang, l, paste(nm[which(ps < 0.05)], collapse = ", ")))
+    } else if (!r$normal && any(!is.na(ps)) && all(ps >= 0.05, na.rm = TRUE)) {
+      notes <- c(notes, tr("test_disagree_low_power", lang, l))
     }
   }
   notes <- c(notes, tr("ks_note", lang))
   if (n_dropped > 0) notes <- c(notes, tr("n_dropped", lang, n_dropped))
-  tab$normal[tab$const] <- FALSE
   tab$const <- NULL
   structure(list(table = tab, all_normal = all(tab$normal),
                  n_dropped = as.integer(n_dropped), notes = notes, lang = lang),
