@@ -1,8 +1,10 @@
-# testcompass
+# TestCompass
+
+<img src="inst/app/www/testcompass.svg" align="right" width="96" alt="TestCompass logosu" />
 
 [English](README.md)
 
-**testcompass**, lisans ve yüksek lisans öğrencilerine hipotez testinde adım adım yol gösteren bir R paketidir. Veriyi okur, varsayımları kontrol eder, parametrik ya da nonparametrik testi önerir, testi çalıştırır ve sonucu etki büyüklüğü ve APA biçimli bir cümleyle raporlar. Her adımda bir kararın *neden* verildiğini açıklar. Böylece öğrenci hem mantığı öğrenir hem de tezde veya ödevde kullanabileceği sonuçları alır.
+**TestCompass**, lisans ve yüksek lisans öğrencilerine hipotez testinde adım adım yol gösteren bir R paketidir. Veriyi okur, varsayımları kontrol eder, parametrik ya da nonparametrik testi önerir, testi çalıştırır ve sonucu etki büyüklüğü ve APA biçimli bir cümleyle raporlar. Her adımda bir kararın *neden* verildiğini açıklar. Böylece öğrenci hem mantığı öğrenir hem de tezde veya ödevde kullanabileceği sonuçları alır.
 
 Arayüz ve bütün çıktılar İngilizce (varsayılan) ve Türkçe olarak kullanılabilir.
 
@@ -10,7 +12,7 @@ Arayüz ve bütün çıktılar İngilizce (varsayılan) ve Türkçe olarak kulla
 
 ```r
 # install.packages("remotes")
-remotes::install_github("<github-kullanici>/testcompass")
+remotes::install_github("emresaglamci0/Test_Compass")
 ```
 
 R 4.4.0 veya üstü gerekir.
@@ -22,12 +24,22 @@ testcompass::run_app(lang = "tr") # Türkçe
 testcompass::run_app()            # İngilizce
 ```
 
+İlk açılışta dil seçimi sorulur. Windows'ta uygulama ayrı bir Edge penceresinde açılır. Sol menü analiz adımlarını izler. Üst araç çubuğundan dili değiştirebilir, Açık, Akademik ve Koyu temalar arasında geçiş yapabilirsiniz. **Demo veri** butonu, denemek için örnek bir veri seti (PlantGrowth) yükler. **Hakkında** sayfasında geliştiriciler, sürüm bilgisi ve atıf biçimi yer alır.
+
 Uygulama dört adımlı bir sihirbazdır:
 
 1. **Veri:** Excel (.xlsx/.xls), CSV, SPSS (.sav) ya da .dat dosyası yüklersiniz. Satırlar gözlemler, sütunlar değişkenlerdir. Ayırıcı, ondalık işareti ve karakter kodlaması otomatik algılanır. Buna Türkçe Excel'in kaydettiği CSV dosyaları da dahildir. SPSS değer etiketleri korunur.
 2. **Tasarım:** Tek örneklem, iki örneklem ya da üç ve daha fazla örneklem seçersiniz. Gözlemlerin bağımsız olup olmadığını ve ölçümlerin eşleştirilmiş mi bağımsız mı olduğunu siz yanıtlarsınız.
 3. **Varsayımlar:** Normallik değerlendirilir ve isteğe bağlı normal eğriyle birlikte histogram çizilir. Bağımsız gruplarda Levene testi de çalışır ve bir öneri sunar, ama varyansların eşitliği konusunda son kararı siz verirsiniz.
-4. **Sonuç:** Önerilen test ve gerekçeleri, test istatistiği, p değeri, etki büyüklüğü, post-hoc karşılaştırmalar, APA cümlesi ve sade bir açıklama gösterilir.
+4. **Sonuç:** Önerilen test ve gerekçeleri, test istatistiği, p değeri, etki büyüklüğü, post-hoc karşılaştırmalar, APA cümlesi ve sade bir açıklama gösterilir. Sonuçlar APA 7 biçiminde bir Word raporu (.docx) olarak, grafikler 300 dpi renkli ya da siyah-beyaz PNG olarak indirilebilir.
+
+## İlişki analizleri
+
+Tasarım ekranında **Ki-kare bağımsızlık testi**ni seçip iki kategorik değişken belirleyin. Rapor gözlenen frekansları ve Cramér's V etki büyüklüğünü içerir. Beklenen frekanslar küçük olduğunda p değeri Monte Carlo yöntemiyle hesaplanır. Genel sonuç anlamlıysa, kategori karşılaştırmaları hangi birleşimlerin beklenenden daha sık ya da daha seyrek gözlendiğini Holm düzeltmeli Fisher kesin testleriyle gösterir.
+
+İki sayısal ya da sıralı değişken için **Korelasyon**u seçin. Otomatik seçimde iki sayısal değişken de ±1 kuralını sağlıyorsa Pearson, sağlamıyorsa Spearman önerilir. İlişkinin biçimini ve uç değerleri saçılım grafiğinden kontrol edin. Yöntemi elle de seçebilirsiniz. Her iki analiz de Word raporu ve PNG grafik desteği sunar.
+
+R konsolundan `run_chisq(x, y)` ya da `run_correlation(x, y)` kullanın.
 
 ## Kararlar nasıl veriliyor
 

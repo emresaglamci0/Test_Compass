@@ -12,7 +12,7 @@ The whole interface and all output are available in English (default) and Turkis
 
 ```r
 # install.packages("remotes")
-remotes::install_github("<github-user>/testcompass")
+remotes::install_github("emresaglamci0/Test_Compass")
 ```
 
 Requires R 4.4.0 or later.
