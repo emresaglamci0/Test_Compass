@@ -10,9 +10,11 @@ csv_of <- function(d) {
 test_that("two independent samples (sleep): nonparametric path matches base R", {
   file <- csv_of(sleep[, c("extra", "group")])
   shiny::testServer(shiny::shinyAppDir(app_dir()), {
-    session$setInputs(file = file, design = "two", indep = "yes", paired = "no",
+    session$setInputs(lang = "tr", file = file, design = "two", indep = "yes", paired = "no",
                       y = "extra", group = "group", equal = "yes", alpha = 0.05)
     expect_equal(suggestion()$test, "mann_whitney")
+    expect_match(output$result_table, tr("lbl_df", "tr"), fixed = TRUE)
+    expect_match(output$result_table, tr("df_not_applicable", "tr"), fixed = TRUE)
     expect_equal(result()$p, suppressWarnings(wilcox.test(extra ~ group, sleep))$p.value)
   })
 })
@@ -25,6 +27,7 @@ test_that("two independent samples (ToothGrowth): t path follows the student's v
     expect_true(levene()$equal_suggested)
     expect_equal(suggestion()$test, "t_student")
     expect_equal(result()$p, t.test(len ~ supp, ToothGrowth, var.equal = TRUE)$p.value)
+    expect_match(output$result_table, ">\\s*58\\s*<")
     session$setInputs(equal = "no")
     expect_equal(suggestion()$test, "t_welch")
     expect_equal(result()$p, t.test(len ~ supp, ToothGrowth)$p.value)
@@ -113,3 +116,58 @@ test_that("repeated-measures normality uses complete cases", {
     expect_equal(sum(normality()$table$n), 15)
   })
 })
+
+test_that("chi-square mode shows category contrasts in Shiny", {
+  d <- data.frame(
+    program = rep(c("A", "B", "C"), each = 20),
+    outcome = rep(c("X", "Y", "X", "Y", "X", "Y"), c(18, 2, 2, 18, 10, 10))
+  )
+  file <- csv_of(d)
+  shiny::testServer(shiny::shinyAppDir(app_dir()), {
+    session$setInputs(lang = "tr", file = file, analysis_kind = "chisq", indep = "yes",
+                      assoc_x = "program", assoc_y = "outcome")
+    expect_equal(result()$df, 2)
+    expect_match(output$result_table, tr("ui_magnitude", "tr"), fixed = TRUE)
+    expect_match(output$chi_observed, "18", fixed = TRUE)
+    expect_match(output$chi_posthoc, tr("chi_above", "tr"), fixed = TRUE)
+    session$setInputs(assoc_y = "program")
+    expect_error(result(), tr("assoc_distinct", "tr"), fixed = TRUE)
+  })
+})
+
+test_that("correlation mode shows the automatic choice and permits an explicit rank test", {
+  x <- qnorm(ppoints(24))
+  file <- csv_of(data.frame(x = x, y = x + sin(seq_along(x)) / 5))
+  shiny::testServer(shiny::shinyAppDir(app_dir()), {
+    session$setInputs(lang = "tr", file = file, analysis_kind = "cor", indep = "yes",
+                      assoc_x = "x", assoc_y = "y", corr_method = "auto")
+    expect_identical(result()$association$method, "pearson")
+    expect_match(output$result_table, "Pearson", fixed = TRUE)
+    expect_identical(output$independence_question, tr("ui_cor_indep_q", "tr"))
+    expect_true(tr("cor_independent_rows", "tr") %in% assumption_text())
+    session$setInputs(indep = "no")
+    expect_error(result(), tr("ui_cor_indep_stop", "tr"), fixed = TRUE)
+    expect_identical(output$independence_warning, tr("ui_cor_indep_stop", "tr"))
+    session$setInputs(indep = "yes", corr_method = "spearman")
+    expect_identical(result()$association$method, "spearman")
+    expect_match(output$result_table, tr("df_not_applicable", "tr"), fixed = TRUE)
+  })
+})
+
+
+test_that("About preserves the current analysis step and localizes its citation", {
+  shiny::testServer(shiny::shinyAppDir(app_dir()), {
+    session$setInputs(demo = 1, go_next = 1, lang = "tr")
+    expect_equal(step(), 2)
+    session$setInputs(go_about = 1)
+    expect_true(about_open())
+    expect_equal(step(), 2)
+    expect_match(output$about_reference, "Sağlamcı", fixed = TRUE)
+    expect_match(output$about_reference, "Sürüm", fixed = TRUE)
+    session$setInputs(go_analysis = 1)
+    expect_false(about_open())
+    expect_equal(step(), 2)
+    expect_equal(dat(), PlantGrowth)
+  })
+})
+

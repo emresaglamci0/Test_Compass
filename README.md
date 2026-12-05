@@ -1,8 +1,10 @@
-# testcompass
+# TestCompass
+
+<img src="inst/app/www/testcompass.svg" align="right" width="96" alt="TestCompass logo" />
 
 [Türkçe](README.tr.md)
 
-**testcompass** guides undergraduate and graduate students through hypothesis testing. It reads the data, checks the assumptions, suggests a parametric or nonparametric test, runs it, and reports the result with an effect size and an APA-style sentence. Every step explains *why* a decision was made, so students learn the reasoning while getting results they can use in a thesis or assignment.
+**TestCompass** guides undergraduate and graduate students through hypothesis testing. It reads the data, checks the assumptions, suggests a parametric or nonparametric test, runs it, and reports the result with an effect size and an APA-style sentence. Every step explains *why* a decision was made, so students learn the reasoning while getting results they can use in a thesis or assignment.
 
 The whole interface and all output are available in English (default) and Turkish.
 
@@ -22,12 +24,25 @@ testcompass::run_app()            # English
 testcompass::run_app(lang = "tr") # Turkish
 ```
 
+Open `testcompass.Rproj` and run the root `app.R` to use the local project in RStudio. On Windows, double-click **TestCompass.vbs** to open it in a separate Edge window.
+
+The sidebar follows the analysis workflow. Use the top toolbar to change the language or to switch between Light, Academic and Dark themes.
+
 The app is a four-step wizard:
 
 1. **Data**: load an Excel (.xlsx/.xls), CSV, SPSS (.sav) or .dat file. Rows are cases and columns are variables. Separator, decimal mark and encoding are detected automatically, including Turkish CSV files saved by Excel. SPSS value labels are kept.
 2. **Design**: choose one sample, two samples or three or more samples. You answer whether the observations are independent, and whether the measurements are paired or independent.
 3. **Assumptions**: the app assesses normality and shows a histogram with an optional normal curve. For independent groups it also runs Levene's test and suggests an answer, but you make the final choice about equal variances.
 4. **Result**: the suggested test with its reasons, the test statistic, p value, effect size, post-hoc comparisons, an APA sentence, and a plain-language explanation.
+
+
+## Association analyses
+
+Choose **Chi-square test of independence** on the Study design screen and select two categorical variables. The report includes observed frequencies and Cramér's V. Sparse expected counts use a Monte Carlo p-value. After a significant overall result, the category comparisons identify combinations observed more or less often than expected using Fisher's exact tests with Holm-adjusted p-values.
+
+Choose **Correlation** for two numeric or ordered variables. Automatic selection suggests Pearson when both numeric distributions meet the ±1 rule and Spearman otherwise. Use the scatterplot to check the shape of the relationship and assess outliers. You can also choose the method directly. Both analyses support Word reports and PNG figures.
+
+From the R console, use `run_chisq(x, y)` or `run_correlation(x, y)`.
 
 ## How decisions are made
 

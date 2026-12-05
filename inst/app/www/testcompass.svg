@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">TestCompass</title>
+  <defs>
+    <linearGradient id="tile" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#253a68"/>
+      <stop offset="1" stop-color="#101b34"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="16" fill="url(#tile)" stroke="#627eb3" stroke-width="2"/>
+  <path d="M13 48h37" fill="none" stroke="#526d9b" stroke-width="2" stroke-linecap="round"/>
+  <path d="M16 46v-5h5v5zm8 0V34h5v12zm8 0v-7h5v7z" fill="#819bfa"/>
+  <path d="M13 37c7 0 8-15 17-15 6 0 9 8 11 12l11-13" fill="none" stroke="#8ef0dc" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

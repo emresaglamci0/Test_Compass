@@ -1,5 +1,5 @@
 test_that("tr returns language and fills placeholders", {
-  expect_equal(tr("app_title", "en"), "testcompass")
+  expect_equal(tr("app_title", "en"), "TestCompass")
   expect_equal(tr("n_dropped", "tr", 3), "Eksik değer nedeniyle 3 gözlem çıkarıldı.")
   expect_error(tr("no_such_key"), "no_such_key")
 })

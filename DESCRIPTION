@@ -1,15 +1,25 @@
 Package: testcompass
 Title: Guided Hypothesis Testing for Students (English/Turkish)
-Version: 0.0.0.9000
-Authors@R: person("Emre", "Sağlamcı", role = c("aut", "cre"), email = "emresaglamci0@gmail.com")
+Version: 0.3
+Authors@R: c(
+    person("Emre", "Sağlamcı", role = c("aut", "cre"), email = "emresaglamci0@gmail.com"),
+    person("Abdullah Faruk", "Kılıç", role = "aut", email = "afarukkilic@trakya.edu.tr")
+    )
 Description: Guides students through hypothesis testing: reads data, checks
     assumptions, suggests a parametric or nonparametric test, runs it and
-    reports the result with an effect size. Bilingual (English/Turkish).
+    reports the result with an effect size. Includes chi-square tests of
+    independence and Pearson and Spearman correlations. Bilingual (English/Turkish).
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Depends: R (>= 4.4.0)
-Imports: readxl, haven, nortest, rstatix, coin, car, shiny, graphics, stats, utils
-Suggests: testthat (>= 3.1.5), withr
+Imports: readxl, haven, nortest, rstatix, coin, car, shiny, graphics,
+        stats, utils, officer, flextable, withr
+Suggests: testthat (>= 3.1.5)
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.1
+NeedsCompilation: no
+Packaged: 2026-12-01 18:51:56 UTC; Faruk
+Author: Emre Sağlamcı [aut, cre],
+  Abdullah Faruk Kılıç [aut]
+Maintainer: Emre Sağlamcı <emresaglamci0@gmail.com>

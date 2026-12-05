@@ -5,7 +5,10 @@ need_numeric <- function(y, lang) {
   if (!is.numeric(y)) stop(tr("err_not_numeric", lang), call. = FALSE)
 }
 
-fmt_df <- function(df, lang) fmt_num(df, if (all(df == round(df))) 0 else 2, lang)
+fmt_df <- function(df, lang) {
+  if (!length(df)) return(tr("df_not_applicable", lang))
+  fmt_num(df, if (all(df == round(df))) 0 else 2, lang)
+}
 
 # Shared by the t tests: `h` is a t.test result, `d` the cohens_d tibble.
 t_result <- function(id, h, d, alpha, n_dropped, lang) {

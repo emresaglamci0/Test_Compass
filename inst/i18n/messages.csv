@@ -1,5 +1,5 @@
 "key","en","tr"
-"app_title","testcompass","testcompass"
+"app_title","TestCompass","TestCompass"
 "n_dropped","%d observations removed due to missing values.","Eksik değer nedeniyle %d gözlem çıkarıldı."
 "effect_negligible","negligible","ihmal edilebilir"
 "effect_small","small","küçük"
@@ -122,7 +122,7 @@
 "ui_suggested","Suggested test","Önerilen test"
 "ui_why","Why this test?","Neden bu test?"
 "ui_result_table","Result","Sonuç"
-"ui_magnitude","Magnitude","Büyüklük"
+"ui_magnitude","Effect size interpretation","Etki büyüklüğünün yorumu"
 "ui_posthoc","Post-hoc comparisons","Post-hoc karşılaştırmalar"
 "ui_apa","APA sentence","APA cümlesi"
 "ui_meaning","What this means","Bu ne anlama geliyor"
@@ -140,3 +140,138 @@
 "alt_two","Two-sided","İki yönlü"
 "alt_less","Less","Küçüktür"
 "alt_greater","Greater","Büyüktür"
+modern_tagline,Guided hypothesis testing,Adım adım hipotez testi
+modern_theme,Appearance,Görünüm
+modern_browser,Open in browser,Tarayıcıda aç
+modern_transfer,Your data and selections are saved locally. Open the link to continue in your browser.,Veri ve seçimleriniz yerel olarak kaydedildi. Tarayıcıda devam etmek için bağlantıyı açın.
+modern_data_hint,Upload your data. Each row represents an observation and each column a variable.,Verinizi yükleyin. Her satır bir gözlemi ve her sütun bir değişkeni temsil eder.
+modern_design_hint,Describe your research design before choosing variables.,Değişkenleri seçmeden önce araştırma tasarımınızı tanımlayın.
+modern_assume_hint,Review the evidence and the explanations before continuing.,Devam etmeden önce varsayım bulgularını ve açıklamalarını inceleyin.
+modern_result_hint,Follow the reasoning behind the suggested test and export your complete report.,Önerilen testin gerekçelerini inceleyin ve kapsamlı raporunuzu indirin.
+modern_palette,Figure appearance,Görsel biçimi
+modern_color,Color,Renkli
+modern_bw,Black and white,Siyah beyaz
+modern_hist_png,Histogram PNG · 300 dpi,Histogram PNG · 300 dpi
+modern_result_png,Result figure PNG · 300 dpi,Sonuç görseli PNG · 300 dpi
+modern_word,Download Word report,Word raporunu indir
+modern_export_hint,Word includes assumptions and results with APA 7 tables. PNG files use the selected palette at 300 dpi.,Word raporu varsayımları ve sonuçları APA 7 tablolarıyla içerir. PNG dosyaları seçili renk biçiminde 300 dpi olarak kaydedilir.
+modern_assumption_summary,Assumptions at a glance,Varsayımların özeti
+modern_independent,Independence between participants was confirmed by the user.,Katılımcılar arasındaki bağımsızlık kullanıcı tarafından doğrulandı.
+modern_variance_choice,User decision — equal variances: %s,Kullanıcı kararı — varyanslar eşit: %s
+modern_distribution,Distribution of observations,Gözlemlerin dağılımı
+modern_report,Statistical Analysis Report,İstatistiksel Analiz Raporu
+modern_table,Table,Tablo
+modern_figure,Figure,Şekil
+modern_note,Note.,Not.
+modern_measure,Measure,Ölçüt
+modern_value,Value,Değer
+modern_normality_note,Decision rule: both skewness and excess kurtosis must lie between −1 and +1.,Karar kuralı: çarpıklık ve fazla basıklık birlikte −1 ile +1 aralığında olmalıdır.
+modern_normality_tests,Normality tests,Normallik testleri
+modern_na_note,NA indicates that the test could not be computed for this sample.,NA bu örneklem için testin hesaplanamadığını gösterir.
+modern_demo,Try example data,Örnek veriyle dene
+modern_variables,Variables:,Değişkenler:
+workflow_label,Analysis workflow,Analiz akışı
+nav_data,Data,Veri
+nav_design,Study design,Araştırma tasarımı
+nav_assume,Assumptions,Varsayımlar
+nav_result,Results,Sonuçlar
+page_data,Prepare your data,Verinizi analize hazırlayın
+page_design,Define your study design,Araştırma tasarımınızı belirleyin
+page_assume,Check the assumptions,Varsayımları inceleyin
+page_result,Review your test results,Test sonuçlarınızı inceleyin
+card_import,Import data,Veri içe aktarma
+card_design,Sample design,Örneklem tasarımı
+card_variables,Analysis variables,Analiz değişkenleri
+card_settings,Test settings,Test ayarları
+card_export,Downloads,İndirilebilir çıktılar
+example_title,Explore with PlantGrowth,PlantGrowth ile keşfedin
+example_description,Compare plant weights across three independent groups.,Üç bağımsız grupta bitki ağırlıklarını karşılaştırın.
+data_waiting,Waiting for data,Veri bekleniyor
+data_empty_title,Your preview will appear here,Veri önizlemesi burada görünecek
+data_empty_hint,Choose a file or load the example below.,Bir dosya seçin veya aşağıdaki örneği yükleyin.
+data_rows,Observations,Gözlem
+data_columns,Variables,Değişken
+data_missing,Missing cells,Eksik hücre
+file_label,Data file,Veri dosyası
+file_browse,Browse,Göz at
+file_placeholder,No file selected,Dosya seçilmedi
+theme_light,Light,Açık
+theme_academic,Academic,Akademik
+theme_dark,Dark,Koyu
+welcome_language,Choose your language,Dilinizi seçin
+"lbl_df","Degrees of freedom (df)","Serbestlik derecesi (df)"
+"df_not_applicable","Not applicable","Uygulanmaz"
+lbl_analysis_kind,Analysis,Analiz türü
+analysis_compare,Compare groups or measurements,Grup veya ölçüm karşılaştırması
+analysis_chisq,Chi-square test of independence,Ki-kare bağımsızlık testi
+analysis_cor,Correlation,Korelasyon
+assoc_x,First variable,Birinci değişken
+assoc_y,Second variable,İkinci değişken
+assoc_choose,Choose a variable,Bir değişken seçin
+assoc_distinct,Choose two different variables,İki farklı değişken seçin
+chi_vars_hint,Choose two categorical variables. Category codes are accepted.,İki kategorik değişken seçin. Sayısal kategori kodları kullanılabilir.
+cor_vars_hint,Choose two numeric or ordered variables. Choose Spearman for numeric ordinal codes.,İki sayısal veya sıralı değişken seçin. Sıralı kategori kodları için Spearman'ı seçin.
+cor_method,Correlation method,Korelasyon yöntemi
+cor_auto,Automatic,Otomatik
+cor_pearson,Pearson,Pearson
+cor_spearman,Spearman,Spearman
+test_chisq,Pearson chi-square test of independence,Pearson ki-kare bağımsızlık testi
+test_cor_pearson,Pearson correlation,Pearson korelasyonu
+test_cor_spearman,Spearman rank correlation,Spearman sıra korelasyonu
+assoc_diagnostics,Analysis checks,Analiz kontrolleri
+assoc_n,Complete observations used = %d,Analize alınan tam gözlem sayısı = %d
+chi_expected_check,"%d of %d cells have expected counts below 5. The smallest expected count is %s.","%d / %d hücrede beklenen frekans 5'in altında. En küçük beklenen frekans %s."
+chi_simulation,"Expected counts are sparse. The chi-square p value uses %d Monte Carlo samples. Degrees of freedom are not used for this p value.","Beklenen frekanslar düşük. Ki-kare p değeri %d Monte Carlo örneklemiyle hesaplandı. Bu p hesabında serbestlik derecesi kullanılmaz."
+chi_asymptotic,The p value uses the chi-square distribution without a continuity correction.,p değeri süreklilik düzeltmesi olmadan ki-kare dağılımından hesaplandı.
+chi_posthoc_method,"Each category combination is compared with the remaining categories using Fisher’s exact test. Holm correction is applied to the unique comparisons.","Her kategori birleşimi Fisher'ın kesin testiyle diğer kategorilerle karşılaştırıldı. Benzersiz karşılaştırmalara Holm düzeltmesi uygulandı."
+chi_no_significant_cells,No individual category combination remained significant after Holm correction.,Holm düzeltmesinden sonra tek tek kategori birleşimlerinden hiçbiri anlamlı bulunmadı.
+chi_contingency,Observed frequencies,Gözlenen frekanslar
+chi_expected,Expected frequency,Beklenen frekans
+chi_observed,Observed frequency,Gözlenen frekans
+chi_posthoc,Category combinations (Holm correction),Kategori birleşimleri (Holm düzeltmesi)
+chi_row_category,First variable category,Birinci değişken kategorisi
+chi_col_category,Second variable category,İkinci değişken kategorisi
+chi_direction,Difference from expected,Beklenene göre
+chi_above,Above expected,Beklenenden yüksek
+chi_below,Below expected,Beklenenden düşük
+chi_no_difference,Equal to expected,Beklenene eşit
+chi_significant,Significant,Anlamlı
+chi_plot,Category proportions by group,Kategorilere göre grup oranları
+cor_diagnostics,Distribution checks for correlation,Korelasyon için dağılım kontrolleri
+cor_variable,Variable,Değişken
+cor_ordinal,Spearman was selected because at least one variable is ordinal.,En az bir değişken sıralı olduğu için Spearman seçildi.
+cor_normal,Both variables met the marginal normality rule (±1). Pearson is suggested for a linear relationship.,İki değişken de ayrı ayrı ±1 normallik kuralını sağladı. Doğrusal ilişki için Pearson önerildi.
+cor_rank,At least one variable failed the ±1 rule or could not be assessed. Spearman was selected.,En az bir değişken ±1 kuralını sağlamadı veya değerlendirilemedi. Spearman seçildi.
+cor_manual,The correlation method was selected by the user.,Korelasyon yöntemini kullanıcı seçti.
+cor_ties,Spearman’s p value uses an approximation because the data contain ties.,Eşit değerler bulunduğu için Spearman p değeri yaklaşık yöntemle hesaplandı.
+cor_shape,Inspect the scatterplot for outliers and relationship shape. Pearson assesses linear association and Spearman assesses monotonic association.,Serpme grafiğinde aykırı değerleri ve ilişkinin biçimini inceleyin. Pearson doğrusal ilişkiyi ve Spearman monoton ilişkiyi ölçer.
+cor_plot,Scatterplot,Serpme grafiği
+"cor_ci","%s%% CI [%s, %s]","%%%s GA [%s, %s]"
+"apa_chisq","χ²(%s) = %s, p %s, Cramér’s V = %s","χ²(%s) = %s, p %s, Cramér’in V’si = %s"
+"apa_chisq_sim","χ²(N = %s) = %s, Monte Carlo p %s, Cramér’s V = %s","χ²(N = %s) = %s, Monte Carlo p %s, Cramér’in V’si = %s"
+err_assoc_length,The two variables must have the same number of rows.,İki değişken aynı sayıda satıra sahip olmalıdır.
+err_chi_types,Choose two categorical vectors or numeric category codes.,İki kategorik değişken veya sayısal kategori kodlarını seçin.
+err_chi_levels,Each variable needs at least two observed categories after missing values are removed.,Eksik değerler çıkarıldıktan sonra her değişkende en az iki gözlenen kategori kalmalıdır.
+err_chi_large,The contingency table exceeds 2500 cells. Check that the selected columns contain category codes or labels.,Çapraz tablo 2500 hücreyi aşıyor. Seçilen sütunların kategori kodu veya etiketi içerdiğini kontrol edin.
+err_cor_types,Correlation needs two numeric variables or ordered factors.,Korelasyon için iki sayısal veya sıralı faktör değişken gerekir.
+err_cor_ordinal,Choose Spearman for an ordered variable.,Sıralı değişken için Spearman'ı seçin.
+err_cor_pairs,Correlation needs at least three complete pairs of values.,Korelasyon için en az üç eksiksiz değer çifti gerekir.
+err_cor_constant,Both variables need more than one distinct value.,Her iki değişkende de en az iki farklı değer olmalıdır.
+err_cor_undefined,Correlation could not be estimated with the selected values.,Seçilen değerlerle korelasyon hesaplanamadı.
+
+"assoc_expl_sig","A statistically significant association was detected (α = %s, p %s). The effect size is %s.","İki değişken arasında istatistiksel olarak anlamlı bir ilişki bulundu (α = %s, p %s). Etki büyüklüğü %s."
+"assoc_expl_nonsig","No statistically significant association was detected (α = %s, p %s). The effect size is %s.","İki değişken arasında istatistiksel olarak anlamlı bir ilişki saptanmadı (α = %s, p %s). Etki büyüklüğü %s."
+"ui_cor_indep_q","Are the observation pairs (rows) independent?","Gözlem çiftleri (satırlar) birbirinden bağımsız mı?"
+"ui_cor_indep_help","Put both measurements from the same participant in one row. Choose Yes when the rows are independent. If a participant contributes several rows or participants are clustered, choose No.","Aynı kişinin iki ölçümünü aynı satıra yazın. Satırlar birbirinden bağımsızsa Evet seçin. Aynı kişi birden fazla satırda yer alıyorsa veya gözlemler kümelenmişse Hayır seçin."
+"ui_cor_indep_stop","The standard Pearson and Spearman tests require independent rows. Repeated or clustered observations need a method that accounts for this structure.","Standart Pearson ve Spearman testleri bağımsız satırlar gerektirir. Tekrarlanan veya kümelenmiş gözlemler için bu yapıyı dikkate alan bir yöntem gerekir."
+"cor_independent_rows","Independence was confirmed between rows. The two measurements in each row form one pair.","Satırlar arasındaki bağımsızlık doğrulandı. Her satırdaki iki ölçüm bir gözlem çifti oluşturur."
+"nav_about","About","Hakkında"
+"about_title","About TestCompass","TestCompass hakkında"
+"about_intro","An R and Shiny application for hypothesis testing, chi-square analysis and correlation.","Hipotez testleri, ki-kare analizi ve korelasyon için bir R ve Shiny uygulaması."
+"about_back","Back to analysis","Analize dön"
+"about_developers","Developers","Geliştirenler"
+"about_version_license","Version and license","Sürüm ve lisans"
+"about_version","Version","Sürüm"
+"about_license","License","Lisans"
+"about_how_to_cite","How to cite","Nasıl atıf yapılır?"
+"about_reference","Sağlamcı, E., & Kılıç, A. F. (n.d.). TestCompass (Version %s) [R package].","Sağlamcı, E. ve Kılıç, A. F. (t.y.). TestCompass (Sürüm %s) [R paketi]."
