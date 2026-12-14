@@ -242,7 +242,11 @@ ui <- function(request) {
   )
 }
 
+idle <- testcompass:::idle_stopper()
+
 server <- function(input, output, session) {
+  idle$open()
+  session$onSessionEnded(idle$close)
   lang <- reactive(input$lang %||% getShinyOption("testcompass.lang", "en"))
   analysis_kind <- reactive(input$analysis_kind %||% "compare")
   restored_inputs <- reactiveVal(NULL)

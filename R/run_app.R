@@ -18,3 +18,18 @@ run_app <- function(lang = "en", desktop = .Platform$OS.type == "windows") {
   }
   shiny::runApp(system.file("app", package = "testcompass"), launch.browser = launch)
 }
+
+# Stops the app once no session has been open for `grace` seconds (reload and
+# browser hand-off reopen a session within the grace period).
+idle_stopper <- function(grace = 10,
+                         stop = function() if (shiny::isRunning()) shiny::stopApp(),
+                         schedule = later::later) {
+  n <- 0
+  list(
+    open = function() n <<- n + 1,
+    close = function() {
+      n <<- n - 1
+      if (n <= 0) schedule(function() if (n <= 0) stop(), grace)
+    }
+  )
+}
