@@ -24,3 +24,13 @@ test_that("stopper only stops a running app", {
   s <- idle_stopper(schedule = function(f, delay) f())
   expect_silent({ s$open(); s$close() })
 })
+test_that("bookmarks are stored under the given temp folder, never in the app folder", {
+  root <- withr::local_tempdir()
+  b <- bookmark_store(root)
+  b$save.interface("abc", function(dir) writeLines("state", file.path(dir, "input.rds")))
+  expect_true(file.exists(file.path(root, "shiny_bookmarks", "abc", "input.rds")))
+  seen <- NULL
+  b$load.interface("abc", function(dir) seen <<- dir)
+  expect_equal(normalizePath(seen), normalizePath(file.path(root, "shiny_bookmarks", "abc")))
+  expect_error(b$load.interface("missing", function(dir) NULL), "not found")
+})

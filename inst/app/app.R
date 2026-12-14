@@ -243,6 +243,7 @@ ui <- function(request) {
 }
 
 idle <- testcompass:::idle_stopper()
+do.call(shinyOptions, testcompass:::bookmark_store())
 
 server <- function(input, output, session) {
   idle$open()

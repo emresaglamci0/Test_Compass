@@ -33,3 +33,20 @@ idle_stopper <- function(grace = 10,
     }
   )
 }
+
+# Shiny's server-side bookmark store ("Open in browser"), kept in the R session's
+# temp folder instead of the app folder: the hand-off only needs it while this R
+# process runs, and nothing is written into the installed package.
+bookmark_store <- function(root = tempdir()) {
+  dir_of <- function(id) file.path(root, "shiny_bookmarks", id)
+  list(
+    save.interface = function(id, callback) {
+      dir.create(dir_of(id), recursive = TRUE, showWarnings = FALSE)
+      callback(dir_of(id))
+    },
+    load.interface = function(id, callback) {
+      if (!dir.exists(dir_of(id))) stop("Bookmarked state not found.", call. = FALSE)
+      callback(dir_of(id))
+    }
+  )
+}
