@@ -30,7 +30,7 @@ read_data <- function(path, sheet = 1, sep = NULL, dec = NULL, header = TRUE,
                       fileEncoding = enc(), check.names = FALSE)
     },
     sav = {
-      s <- haven::zap_formats(haven::read_sav(path))
+      s <- haven::zap_meta(haven::read_sav(path))
       s[] <- lapply(s, function(x) {
         # factor only when every value is labelled; else a stray label (99 = "missing") would NA real data
         if (haven::is.labelled(x) && all(is.na(x) | x %in% attr(x, "labels"))) haven::as_factor(x, levels = "labels")
