@@ -51,14 +51,14 @@ fmt_p <- function(p, lang = "en") {
 #' Interpret an effect size magnitude
 #'
 #' @param value Effect size.
-#' @param type One of `"d"`, `"r"`, `"eta2"`, `"w"`.
+#' @param type One of `"d"`, `"r"`, `"eta2"`, `"w"`, `"f2"`.
 #' @return A message key: `effect_negligible`, `effect_small`, `effect_medium`
 #'   or `effect_large`.
 #' @export
-interpret_effect <- function(value, type = c("d", "r", "eta2", "w")) {
+interpret_effect <- function(value, type = c("d", "r", "eta2", "w", "f2")) {
   type <- match.arg(type)
   cuts <- switch(type, d = c(0.2, 0.5, 0.8), r = , w = c(0.1, 0.3, 0.5),
-                 eta2 = c(0.01, 0.06, 0.14))
+                 eta2 = c(0.01, 0.06, 0.14), f2 = c(0.02, 0.15, 0.35))
   c("effect_negligible", "effect_small", "effect_medium", "effect_large")[
     findInterval(abs(value), cuts) + 1]
 }

@@ -15,3 +15,16 @@ test_that("number formatting follows language", {
   expect_equal(interpret_effect(0.55, "d"), "effect_medium")
   expect_equal(interpret_effect(-0.9, "d"), "effect_large")
 })
+test_that("Turkish normality text says basıklık, not fazla basıklık", {
+  keys <- c("nrm_group_normal", "nrm_group_not_normal", "col_kurtosis", "modern_normality_note")
+  tr_text <- vapply(keys, function(k) testcompass:::i18n_table()$tr[match(k, testcompass:::i18n_table()$key)], "")
+  expect_false(any(grepl("fazla bas", tr_text, ignore.case = TRUE)))
+  expect_true(all(grepl("bas\u0131kl\u0131k", tr_text, ignore.case = TRUE)))
+  expect_equal(tr("col_kurtosis", "en"), "Excess kurtosis")
+})
+test_that("f2 magnitudes use Cohen's .02/.15/.35", {
+  expect_equal(interpret_effect(0.01, "f2"), "effect_negligible")
+  expect_equal(interpret_effect(0.02, "f2"), "effect_small")
+  expect_equal(interpret_effect(0.20, "f2"), "effect_medium")
+  expect_equal(interpret_effect(0.35, "f2"), "effect_large")
+})

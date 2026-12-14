@@ -8,6 +8,7 @@ run_app(lang = "en", desktop = .Platform$OS.type == "windows")
 }
 \arguments{
 \item{lang}{Starting language, \code{"en"} or \code{"tr"}; it can be changed in the app.}
+
 \item{desktop}{Use a separate Edge application window on Windows.}
 }
 \value{

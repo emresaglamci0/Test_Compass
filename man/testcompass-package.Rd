@@ -6,13 +6,14 @@
 \alias{testcompass-package}
 \title{testcompass: Guided Hypothesis Testing for Students (English/Turkish)}
 \description{
-Guides students through hypothesis testing: reads data, checks assumptions, suggests a parametric or nonparametric test, runs it and reports the result with an effect size. Includes chi-square tests of independence and Pearson and Spearman correlations. Bilingual (English/Turkish).
+Guides students through hypothesis testing: reads data, checks assumptions, suggests a parametric or nonparametric test, runs it and reports the result with an effect size. Includes chi-square tests of independence, Pearson and Spearman correlations, and simple and multiple linear regression. Bilingual (English/Turkish).
 }
 \author{
 \strong{Maintainer}: Emre Sağlamcı \email{emresaglamci0@gmail.com}
 
 Authors:
 \itemize{
+  \item Emre Sağlamcı \email{emresaglamci0@gmail.com}
   \item Abdullah Faruk Kılıç \email{afarukkilic@trakya.edu.tr}
 }
 

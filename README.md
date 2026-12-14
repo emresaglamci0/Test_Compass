@@ -42,7 +42,9 @@ Choose **Chi-square test of independence** on the Study design screen and select
 
 Choose **Correlation** for two numeric or ordered variables. Automatic selection suggests Pearson when both numeric distributions meet the ±1 rule and Spearman otherwise. Use the scatterplot to check the shape of the relationship and assess outliers. You can also choose the method directly. Both analyses support Word reports and PNG figures.
 
-From the R console, use `run_chisq(x, y)` or `run_correlation(x, y)`.
+Choose **Regression** for a numeric outcome and one or more numeric predictors (simple or multiple linear regression). You decide whether linearity (RESET test and residual plot), independence of errors (Durbin-Watson, suggested range 1.5 to 2.5), equal variances (Breusch-Pagan) and, for multiple regression, multicollinearity (VIF < 10) are met. Residual normality is checked automatically with the ±1 rule. If any assumption is not met, the analysis stops. The report shows the coefficients, R² and adjusted R², and Cohen's f² as the effect size.
+
+From the R console, use `run_chisq(x, y)`, `run_correlation(x, y)` or `run_regression()`.
 
 ## How decisions are made
 

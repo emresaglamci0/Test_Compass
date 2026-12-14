@@ -5,3 +5,12 @@
 ^\.Rproj\.user$
 ^\.claude$
 ^README\.tr\.md$
+^.*\.Rproj$
+^app\.R$
+^scripts$
+^INCELEME\.txt$
+^ornek_veriler$
+^\.local$
+^shiny_bookmarks$
+^TestCompass\.vbs$
+^inst/app/shiny_bookmarks$

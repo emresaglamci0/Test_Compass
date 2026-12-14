@@ -69,7 +69,8 @@ ui <- function(request) {
   label_keys <<- character()
   initial_lang <- getShinyOption("testcompass.lang", "en")
   comparison <- "input.analysis_kind == 'compare'"
-  association <- "input.analysis_kind != 'compare'"
+  association <- "input.analysis_kind == 'chisq' || input.analysis_kind == 'cor'"
+  regression <- "input.analysis_kind == 'reg'"
   correlation <- "input.analysis_kind == 'cor'"
   fluidPage(
     title = tr("app_title", initial_lang),
@@ -132,8 +133,8 @@ ui <- function(request) {
             div(class = "hl-grid hl-design-grid",
               panel_card("card_design",
                 radioButtons("analysis_kind", L("lbl_analysis_kind"),
-                             choiceNames = list(L("analysis_compare"), L("analysis_chisq"), L("analysis_cor")),
-                             choiceValues = c("compare", "chisq", "cor")),
+                             choiceNames = list(L("analysis_compare"), L("analysis_chisq"), L("analysis_cor"), L("analysis_reg")),
+                             choiceValues = c("compare", "chisq", "cor", "reg")),
                 conditionalPanel(comparison,
                   radioButtons("design", L("ui_design"),
                                choiceNames = list(L("design_one"), L("design_two"), L("design_k")),
@@ -141,6 +142,7 @@ ui <- function(request) {
                 yes_no("indep", textOutput("independence_question", inline = TRUE)),
                 conditionalPanel(comparison, helpText(L("ui_indep_help"))),
                 conditionalPanel(correlation, helpText(L("ui_cor_indep_help"))),
+                conditionalPanel(regression, helpText(L("ui_reg_indep_help"))),
                 conditionalPanel("input.indep == 'no'",
                   div(class = "alert alert-danger", textOutput("independence_warning", inline = TRUE)))),
               conditionalPanel("input.indep == 'yes'",
@@ -165,7 +167,11 @@ ui <- function(request) {
                     conditionalPanel(correlation,
                       radioButtons("corr_method", L("cor_method"),
                                    choiceNames = list(L("cor_auto"), L("cor_pearson"), L("cor_spearman")),
-                                   choiceValues = c("auto", "pearson", "spearman"), inline = TRUE))))))),
+                                   choiceValues = c("auto", "pearson", "spearman"), inline = TRUE))),
+                  conditionalPanel(regression,
+                    helpText(L("reg_vars_hint")),
+                    selectInput("reg_y", L("reg_outcome"), NULL),
+                    selectInput("reg_x", L("reg_predictors"), NULL, multiple = TRUE)))))),
           wizard_page("assume", "page_assume", "modern_assume_hint",
             conditionalPanel(comparison,
               panel_card("nrm_title",
@@ -179,6 +185,17 @@ ui <- function(request) {
                 uiOutput("assoc_checks"),
                 conditionalPanel(correlation,
                   div(class = "hl-table-scroll", tableOutput("cor_checks"))))),
+            conditionalPanel(regression,
+              panel_card("reg_diagnostics",
+                div(class = "hl-table-scroll", tableOutput("reg_checks")),
+                uiOutput("reg_notes"),
+                yes_no("reg_linear", L("ui_reg_linear_q")),
+                yes_no("reg_errors", L("ui_reg_errors_q")),
+                yes_no("reg_equal_var", L("ui_reg_equal_var_q")),
+                conditionalPanel("output.reg_multiple",
+                  yes_no("reg_vif", L("ui_reg_vif_q")))),
+              panel_card("reg_norm_title",
+                div(class = "hl-table-scroll", tableOutput("reg_nrm_table")))),
             panel_card("modern_palette",
               div(class = "hl-figure-controls",
                 conditionalPanel(comparison, checkboxInput("curve", L("ui_curve"), TRUE)),
@@ -188,7 +205,8 @@ ui <- function(request) {
               conditionalPanel(comparison,
                 plotOutput("hist", height = "auto"),
                 downloadButton("hist_png", L("modern_hist_png"))),
-              conditionalPanel(correlation, plotOutput("cor_preview", height = "360px")))),
+              conditionalPanel(correlation, plotOutput("cor_preview", height = "360px")),
+              conditionalPanel(regression, plotOutput("reg_plot", height = "360px")))),
           wizard_page("result", "page_result", "modern_result_hint",
             div(class = "hl-grid hl-result-grid",
               div(
@@ -197,6 +215,8 @@ ui <- function(request) {
                   div(class = "hl-table-scroll", tableOutput("result_table")), uiOutput("result_text")),
                 conditionalPanel("output.has_posthoc",
                   panel_card("ui_posthoc", div(class = "hl-table-scroll", tableOutput("posthoc")))),
+                conditionalPanel(regression,
+                  panel_card("reg_coefficients", div(class = "hl-table-scroll", tableOutput("reg_model"), tableOutput("reg_coef")))),
                 conditionalPanel("input.analysis_kind == 'chisq'",
                   panel_card("chi_contingency", div(class = "hl-table-scroll", tableOutput("chi_observed")))),
                 conditionalPanel("output.has_chi_posthoc",
@@ -285,7 +305,7 @@ server <- function(input, output, session) {
     tr(if (analysis_kind() == "cor") "cor_independent_rows" else "modern_independent", lang())
   })
   output$independence_question <- renderText({
-    tr(if (analysis_kind() == "cor") "ui_cor_indep_q" else "ui_indep_q", lang())
+    tr(switch(analysis_kind(), cor = "ui_cor_indep_q", reg = "ui_reg_indep_q", "ui_indep_q"), lang())
   })
   output$independence_warning <- renderText(independence_error())
   output$about_reference <- renderText({
@@ -338,9 +358,11 @@ server <- function(input, output, session) {
     updateSelectInput(session, "y", choices = num, selected = saved_choice("y", num))
     updateSelectInput(session, "group", choices = names(d), selected = saved_choice("group", names(d)))
     updateSelectInput(session, "measures", choices = num, selected = saved_choice("measures", num))
+    updateSelectInput(session, "reg_y", choices = num, selected = saved_choice("reg_y", num))
+    updateSelectInput(session, "reg_x", choices = num, selected = saved_choice("reg_x", num))
   })
   observeEvent(list(dat(), analysis_kind(), lang(), restored_inputs()), {
-    req(analysis_kind() != "compare")
+    req(analysis_kind() %in% c("chisq", "cor"))
     d <- dat()
     valid_type <- if (analysis_kind() == "cor") function(x) is.numeric(x) || is.ordered(x) else
       function(x) is.factor(x) || is.character(x) || is.logical(x) || is.numeric(x)
@@ -353,7 +375,7 @@ server <- function(input, output, session) {
   })
 
   relation_inputs <- reactive({
-    req(analysis_kind() != "compare")
+    req(analysis_kind() %in% c("chisq", "cor"))
     d <- dat()
     labels <- c(input$assoc_x, input$assoc_y)
     validate(need(length(labels) == 2L && all(labels %in% names(d)) && length(unique(labels)) == 2L,
@@ -388,6 +410,53 @@ server <- function(input, output, session) {
   }
   output$cor_preview <- renderPlot(draw_relation())
 
+  # ---- Regression: inputs, diagnostics, decisions ----
+  reg_inputs <- reactive({
+    req(analysis_kind() == "reg")
+    d <- dat()
+    validate(need(input$reg_y %in% names(d) && length(input$reg_x) >= 1L &&
+                    all(input$reg_x %in% names(d)) && !(input$reg_y %in% input$reg_x),
+                  tr("reg_need_vars", lang())))
+    list(y = d[[input$reg_y]], x = d[input$reg_x], variable_labels = c(input$reg_y, input$reg_x))
+  })
+  reg_check <- reactive({
+    i <- reg_inputs()
+    safe(check_regression(i$y, i$x, alpha(), lang()))
+  })
+  reg_fit <- reactive({
+    validate(need(yes("indep"), independence_error()))
+    i <- reg_inputs()
+    r <- safe(run_regression(i$y, i$x, independent_obs = yes("indep"), linear = yes("reg_linear"),
+                             independent_errors = yes("reg_errors"), equal_var = yes("reg_equal_var"),
+                             no_multicollinearity = if (ncol(i$x) > 1L) yes("reg_vif") else NULL,
+                             alpha = alpha(), lang = lang()))
+    validate(need(r$test != "none", paste(r$reasons, collapse = " ")))
+    r
+  })
+  reg_tables <- reactive(testcompass:::regression_tables(reg_check(), lang = lang()))
+  output$reg_checks <- renderTable(reg_tables()$diagnostics)
+  output$reg_notes <- renderUI({
+    tagList(h5(tr("ui_notes", lang())), tags$ul(lapply(reg_check()$notes, tags$li)))
+  })
+  output$reg_nrm_table <- renderTable(normality_table(reg_check()$normality, lang()))
+  output$reg_model <- renderTable(testcompass:::regression_tables(reg_check(), reg_fit(), lang())$model)
+  output$reg_coef <- renderTable(testcompass:::regression_tables(reg_check(), reg_fit(), lang())$coefficients)
+  output$reg_plot <- renderPlot(testcompass:::draw_regression_plot(reg_check(), input$palette %||% "color", lang()))
+  output$reg_multiple <- reactive(tryCatch(reg_check()$multiple, error = function(e) FALSE))
+  outputOptions(output, "reg_multiple", suspendWhenHidden = FALSE)
+  # Preselect each radio only when its suggestion changes, so a language switch keeps the student's choice.
+  last_reg <- reactiveVal(list())
+  observeEvent(reg_check(), {
+    ch <- reg_check()
+    sug <- list(reg_linear = ch$reset$suggested, reg_errors = ch$dw$suggested,
+                reg_equal_var = ch$bp$suggested, reg_vif = ch$vif_suggested)
+    for (id in names(sug)) {
+      if (!is.null(sug[[id]]) && !identical(sug[[id]], last_reg()[[id]]))
+        updateRadioButtons(session, id, selected = if (sug[[id]]) "yes" else "no")
+    }
+    last_reg(sug)
+  })
+
   # ---- Step 2: design -> data prep (no statistics) ----
   prep <- reactive({
     d <- dat(); l <- lang(); des <- req(input$design)
@@ -420,8 +489,8 @@ server <- function(input, output, session) {
     p <- prep()
     safe(check_normality(p$nx, p$ngroup, lang = lang()))
   })
-  output$nrm_table <- renderTable({
-    nr <- normality(); l <- lang(); t <- nr$table
+  normality_table <- function(nr, l) {
+    t <- nr$table
     pf <- function(v) vapply(v, function(x) sub("^= ", "", fmt_p(x, l)), "")
     data.frame(check.names = FALSE,
                setNames(list(t$group), tr("col_group", l)), n = t$n,
@@ -430,7 +499,8 @@ server <- function(input, output, session) {
                "Shapiro-Wilk p" = pf(t$sw_p), "Kolmogorov-Smirnov p" = pf(t$ks_p),
                "Lilliefors p" = pf(t$lillie_p),
                setNames(list(ifelse(t$normal, tr("ui_yes", l), tr("ui_no", l))), tr("col_normal", l)))
-  })
+  }
+  output$nrm_table <- renderTable(normality_table(normality(), lang()))
   output$nrm_notes <- renderUI({
     nr <- normality(); l <- lang()
     tagList(h5(tr("ui_notes", l)), tags$ul(lapply(nr$notes, tags$li)),
@@ -480,6 +550,7 @@ server <- function(input, output, session) {
                       normality = normality(), equal_var = eq, lang = lang()))
   })
   result <- reactive({
+    if (analysis_kind() == "reg") return(reg_fit())
     if (analysis_kind() != "compare") return(relation_fit())
     s <- suggestion(); p <- prep()
     validate(need(s$test != "none", tr("stop_not_independent", lang())))
@@ -490,6 +561,10 @@ server <- function(input, output, session) {
                   mu = mu, alpha = alpha(), alternative = alt, lang = lang()))
   })
   output$suggest_ui <- renderUI({
+    if (analysis_kind() == "reg") {
+      return(tagList(h3(class = "hl-test-name", reg_fit()$test),
+                     tags$ul(lapply(reg_check()$notes, tags$li))))
+    }
     if (analysis_kind() != "compare") {
       r <- relation_fit()
       return(tagList(h3(class = "hl-test-name", r$test),
@@ -557,12 +632,17 @@ server <- function(input, output, session) {
       if (is.null(input$file) && !demo()) tr("ui_need_file", l) else
         tryCatch({ dat(); NULL }, error = conditionMessage),
       if (!yes("indep")) independence_error() else
-        tryCatch({ if (analysis_kind() == "compare") prep() else relation_fit(); NULL },
+        tryCatch({
+          switch(analysis_kind(), compare = prep(), reg = reg_check(), relation_fit())
+          NULL
+        },
                  error = conditionMessage),
       tryCatch({
         if (analysis_kind() == "compare") {
           normality()
           if (show_levene()) levene()
+        } else if (analysis_kind() == "reg") {
+          reg_fit()
         } else {
           relation_fit()
         }
@@ -595,6 +675,9 @@ server <- function(input, output, session) {
 
   assumption_text <- reactive({
     l <- lang()
+    if (analysis_kind() == "reg") {
+      return(c(independence_note(), reg_check()$notes, result()$notes))
+    }
     if (analysis_kind() != "compare") {
       r <- relation_fit()
       return(c(independence_note(), paste(tr("lbl_dropped", l), r$n_dropped)))
@@ -607,7 +690,10 @@ server <- function(input, output, session) {
   })
   output$assumption_summary <- renderUI(tags$ul(lapply(assumption_text(), tags$li)))
   output$result_plot <- renderPlot({
-    if (analysis_kind() != "compare") draw_relation() else {
+    if (analysis_kind() == "reg") {
+      reg_fit()
+      testcompass:::draw_regression_plot(reg_check(), input$palette %||% "color", lang())
+    } else if (analysis_kind() != "compare") draw_relation() else {
       result()
       testcompass:::draw_analysis_plot(prep(), "result", input$palette %||% "color", lang = lang())
     }
@@ -618,7 +704,9 @@ server <- function(input, output, session) {
     content = function(file) {
       r <- result()
       palette <- input$palette %||% "color"
-      if (analysis_kind() != "compare") {
+      if (analysis_kind() == "reg") {
+        testcompass:::write_regression_png(file, reg_check(), palette, lang())
+      } else if (analysis_kind() != "compare") {
         testcompass:::write_association_png(file, r, relation_inputs()$variable_labels, palette, lang())
       } else {
         testcompass:::write_analysis_png(file, prep(), "result", palette, lang = lang())
@@ -629,7 +717,10 @@ server <- function(input, output, session) {
       r <- result()
       source <- if (demo()) "PlantGrowth" else input$file$name
       palette <- input$palette %||% "color"
-      if (analysis_kind() != "compare") {
+      if (analysis_kind() == "reg") {
+        testcompass:::write_analysis_report(file, r, prep = list(variable_labels = c(input$reg_y, input$reg_x)),
+                                           alpha = alpha(), source_name = source, lang = lang(), palette = palette)
+      } else if (analysis_kind() != "compare") {
         testcompass:::write_analysis_report(file, r, prep = relation_inputs(), alpha = alpha(),
                                            source_name = source, lang = lang(), palette = palette)
       } else {

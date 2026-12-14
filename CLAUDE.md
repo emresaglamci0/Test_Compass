@@ -1,4 +1,4 @@
-# testcompass
+# TestCompass
 
 R package that guides undergraduate and graduate students through hypothesis testing:
 read data -> check assumptions -> suggest parametric or nonparametric test -> run it -> report with effect size.
@@ -19,11 +19,11 @@ Design: `docs/superpowers/specs/2026-11-19-testcompass-design.md` (read it befor
 
 ## Fixed statistical decisions
 
-- Normality decision rule: skewness AND excess kurtosis both within [-1, +1] -> "can be treated as normal".
+- Normality decision rule: skewness AND excess kurtosis both within [-1, +1] -> "can be treated as normal" (also on residuals in regression, automatic ±1).
   Only ±1 is used (target audience is students); do not add other cut-offs.
 - Normality tests are reported alongside with explanations: Shapiro-Wilk, Kolmogorov-Smirnov, Lilliefors.
 - Normality is checked per group (independent groups), on differences (paired), per measurement (repeated).
-- Levene's test is computed and shown as a suggestion; the user makes the final equal-variance decision.
+- Levene's test is computed and shown as a suggestion; the user makes the final equal-variance decision. Regression assumptions other than residual normality (linearity, independence, equal variances, multicollinearity) are also student decisions.
 - Every test result includes an effect size.
 
 ## Conventions

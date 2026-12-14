@@ -33,7 +33,8 @@ Later the Shiny app is packaged as a simple Windows .exe.
 - English and Turkish for every user-facing string.
 
 **Non-goals (v1)**
-- Correlation, regression, chi-square, ANCOVA, two-way/mixed ANOVA, multilevel models.
+- Correlation, chi-square, ANCOVA, two-way/mixed ANOVA, multilevel models.
+- Update: simple and multiple linear regression were added later; see `docs/superpowers/specs/2026-12-07-regression-design.md`.
 - Downloadable Word/PDF reports (results are shown on screen and can be copied).
 - Data editing, recoding or missing-value imputation inside the app.
 - Running in the browser without R (shinylive/webR) — may be tried later.

@@ -171,3 +171,35 @@ test_that("About preserves the current analysis step and localizes its citation"
   })
 })
 
+
+test_that("regression: student decisions drive stop vs result", {
+  file <- csv_of(trees)
+  f <- summary(lm(Volume ~ Girth + Height, trees))$fstatistic
+  p_ref <- unname(pf(f[1], f[2], f[3], lower.tail = FALSE))
+  shiny::testServer(shiny::shinyAppDir(app_dir()), {
+    session$setInputs(file = file, analysis_kind = "reg", indep = "yes", reg_y = "Volume",
+                      reg_x = c("Girth", "Height"), reg_linear = "yes", reg_errors = "yes",
+                      reg_equal_var = "yes", reg_vif = "yes", alpha = 0.05)
+    expect_equal(result()$p, p_ref)
+    expect_match(output$reg_coef, "Girth", fixed = TRUE)
+    session$setInputs(reg_equal_var = "no")
+    expect_error(result(), tr("reg_stop_equal_var", "en"), fixed = TRUE)
+  })
+})
+
+test_that("regression: outcome chosen as predictor gives a translated message", {
+  file <- csv_of(trees)
+  shiny::testServer(shiny::shinyAppDir(app_dir()), {
+    session$setInputs(lang = "tr", file = file, analysis_kind = "reg", indep = "yes",
+                      reg_y = "Volume", reg_x = c("Volume"))
+    expect_error(reg_inputs(), tr("reg_need_vars", "tr"), fixed = TRUE)
+  })
+})
+
+test_that("existing analysis kinds still work after adding regression", {
+  file <- csv_of(mtcars[c("mpg", "wt")])
+  shiny::testServer(shiny::shinyAppDir(app_dir()), {
+    session$setInputs(file = file, analysis_kind = "cor", indep = "yes", assoc_x = "mpg", assoc_y = "wt")
+    expect_equal(result()$p, cor.test(mtcars$mpg, mtcars$wt)$p.value)
+  })
+})

@@ -38,3 +38,22 @@ test_that("paired Shiny report retains count of excluded participants", {
     expect_true(any(grepl("1", assumption_text())))
   })
 })
+
+test_that("regression Word report and tables are produced", {
+  args <- list(trees$Volume, trees[c("Girth", "Height")], independent_obs = TRUE, linear = TRUE,
+               independent_errors = TRUE, equal_var = TRUE, no_multicollinearity = TRUE, lang = "tr")
+  r <- do.call(run_regression, args)
+  tabs <- testcompass:::regression_tables(r$regression$check, r, "tr")
+  expect_equal(nrow(tabs$coefficients), 3)
+  expect_true(any(grepl("VIF", tabs$diagnostics[[1]])))
+  expect_null(testcompass:::regression_tables(r$regression$check, NULL, "tr")$coefficients)
+  f <- withr::local_tempfile(fileext = ".docx")
+  testcompass:::write_analysis_report(f, r, prep = list(variable_labels = c("Volume", "Girth", "Height")),
+                                      source_name = "trees", lang = "tr")
+  expect_gt(file.size(f), 10000)
+  txt <- officer::docx_summary(officer::read_docx(f))$text
+  expect_true(any(grepl(tr("reg_coefficients", "tr"), txt, fixed = TRUE)))
+  png <- withr::local_tempfile(fileext = ".png")
+  testcompass:::write_regression_png(png, r$regression$check, "color", "tr")
+  expect_gt(file.size(png), 5000)
+})

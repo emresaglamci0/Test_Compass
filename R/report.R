@@ -90,9 +90,43 @@ write_analysis_report <- function(file, result, normality = NULL, suggestion = N
     add(result$apa)
     add(result$explanation)
   }
+  normality_tabs <- function(normality) {
+    n <- normality$table
+    moments <- data.frame(n$group, n$n, fmt_num(n$skewness, 2, lang), fmt_num(n$kurtosis, 2, lang),
+                          ifelse(n$normal, tr("ui_yes", lang), tr("ui_no", lang)))
+    names(moments) <- c(tr("col_group", lang), "n", tr("col_skewness", lang), tr("col_kurtosis", lang), tr("col_normal", lang))
+    tab(moments, tr("nrm_title", lang), tr("modern_normality_note", lang))
+    checks <- data.frame(n$group, pval(n$sw_p), pval(n$ks_p), pval(n$lillie_p))
+    names(checks) <- c(tr("col_group", lang), "Shapiro\u2013Wilk p", "Kolmogorov\u2013Smirnov p", "Lilliefors p")
+    tab(checks, tr("modern_normality_tests", lang), tr("modern_na_note", lang))
+    for (s in normality$notes) add(s)
+  }
   add(tr("modern_report", lang), bold = TRUE, size = 18)
   add(paste(source_name, format(Sys.Date(), "%Y-%m-%d"), sep = " \u2014 "))
   heading("step_design")
+  if (!is.null(result$regression)) {
+    rg <- result$regression; ck <- rg$check
+    add(result$test)
+    add(tr("modern_independent", lang))
+    add(paste(tr("modern_variables", lang), paste(prep$variable_labels, collapse = ", ")))
+    add(paste(tr("lbl_dropped", lang), result$n_dropped))
+    heading("step_assume")
+    tables <- regression_tables(ck, result, lang)
+    tab(tables$diagnostics, tr("reg_diagnostics", lang))
+    normality_tabs(ck$normality)
+    for (note in ck$notes) add(note)
+    result_section()
+    tab(tables$model, tr("reg_r2", lang))
+    tab(tables$coefficients, tr("reg_coefficients", lang))
+    img <- tempfile(fileext = ".png")
+    on.exit(unlink(img), add = TRUE)
+    write_regression_png(img, ck, palette, lang)
+    add(paste(tr("modern_figure", lang), 1), bold = TRUE, keep = TRUE)
+    add(tr("reg_plot_title", lang), italic = TRUE, keep = TRUE)
+    doc <- officer::body_add_img(doc, img, width = 6.5, height = 4.0625)
+    print(doc, target = file)
+    return(invisible(file))
+  }
   if (!is.null(result$association)) {
     add(result$test)
     add(tr(if (result$association$kind == "cor") "cor_independent_rows" else "modern_independent", lang))
@@ -126,15 +160,7 @@ write_analysis_report <- function(file, result, normality = NULL, suggestion = N
     if (prep$design == "one") paste0("; \u03bc\u2080 = ", fmt_num(mu, 2, lang)) else ""))
   add(paste(tr("lbl_dropped", lang), result$n_dropped))
   heading("step_assume")
-  n <- normality$table
-  moments <- data.frame(n$group, n$n, fmt_num(n$skewness, 2, lang), fmt_num(n$kurtosis, 2, lang),
-                        ifelse(n$normal, tr("ui_yes", lang), tr("ui_no", lang)))
-  names(moments) <- c(tr("col_group", lang), "n", tr("col_skewness", lang), tr("col_kurtosis", lang), tr("col_normal", lang))
-  tab(moments, tr("nrm_title", lang), tr("modern_normality_note", lang))
-  checks <- data.frame(n$group, pval(n$sw_p), pval(n$ks_p), pval(n$lillie_p))
-  names(checks) <- c(tr("col_group", lang), "Shapiro\u2013Wilk p", "Kolmogorov\u2013Smirnov p", "Lilliefors p")
-  tab(checks, tr("modern_normality_tests", lang), tr("modern_na_note", lang))
-  for (s in normality$notes) add(s)
+  normality_tabs(normality)
   if (!is.null(levene)) {
     tab(data.frame(F = fmt_num(levene$F, 3, lang), df1 = levene$df1, df2 = levene$df2, p = pval(levene$p)), tr("ui_levene_title", lang))
     add(levene$note)

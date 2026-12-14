@@ -3,3 +3,5 @@
 .RData
 .superpowers/
 .claude/
+.local/
+shiny_bookmarks/

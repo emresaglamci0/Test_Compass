@@ -1,0 +1,65 @@
+TESTCOMPASS — İLK KOD İNCELEMESİ
+Tarih: 1 Aralık 2026
+
+AÇILIŞ
+1. testcompass.Rproj dosyasını RStudio ile açın.
+2. Kök klasördeki app.R dosyasını açıp Run App düğmesine basın.
+   Alternatif: Konsolda shiny::runApp('.') çalıştırın.
+3. Başka bilgisayarda eksik paket varsa source('scripts/setup.R') çalıştırın.
+4. Testler: source('scripts/check.R'). R >= 4.4.0 gerekir.
+
+ÖRNEK İNCELEME
+ornek_veriler/uc_grup.csv: Üç veya daha fazla bağımsız grup;
+sayısal değişken weight, grup değişkeni group.
+ornek_veriler/iki_grup.csv: İki bağımsız grup;
+sayısal değişken len, grup değişkeni supp.
+Bu dosyalar R'ın PlantGrowth ve ToothGrowth veri kümelerinden üretilmiştir.
+
+GENEL YAPI
+Bu çalışma zaten bir R paketi ve Shiny uygulaması içeriyor.
+R/ altında hesaplamalar, inst/app/app.R içinde arayüz,
+inst/i18n/messages.csv içinde Türkçe/İngilizce metinler bulunuyor.
+Hesaplama ile arayüzün ayrılması ve testthat testleri olumlu yönler.
+Dosya okuma, varsayım kontrolü, test seçimi, etki büyüklüğü ve
+sonuç raporlaması için işlevsel bir başlangıç mevcut.
+
+BULGULAR — ÖĞRENCİYLE GÖZDEN GEÇİRİLECEKLER
+1. Eksik gözlem sayısı eşleştirilmiş/tekrarlı analizlerde kayboluyor.
+   inst/app/app.R içindeki prep(), eksik/sonsuz değer içeren satırları
+   m'den çıkarıp temizlenmiş m'yi run_test() fonksiyonuna gönderiyor.
+   Çekirdek fonksiyonlar bu nedenle n_dropped = 0 hesaplıyor.
+   Sonuç ekranında çıkarılan kişi sayısı gösterilmeyebilir.
+   Çözüm: Varsayım kontrolünde temiz veri kullanırken test fonksiyonuna
+   özgün ölçüm tablosunu geçirmek veya çıkarılan sayıyı ayrıca taşımak.
+
+2. Tek örneklemde sonsuz değer işleme tutarsız.
+   R/normality.R is.finite() ile Inf değerlerini dışlıyor;
+   R/tests_two.R içindeki run_t_one/run_wilcox_one yalnızca NA çıkarıyor.
+   Varsayım kontrolü ile asıl test farklı gözlemler kullanabilir veya test
+   hata verebilir. Aynı temizleme kuralı uygulanmalı.
+
+3. Boş normallik girdisinde anlaşılır doğrulama yok.
+   R/normality.R içindeki check_normality(numeric(0)) veya tamamı NA
+   olan girdi, boş tablo üzerinden nrow/seq_len hatasına düşüyor.
+   Shiny kısmen koruyor, fakat dışa açık R fonksiyonu da kontrol etmeli.
+
+4. Yöntem seçimi özellikle değerlendirilmelidir.
+   Çarpıklık ve fazla basıklığın ±1 aralığı, kodun sabit karar kuralıdır.
+   Diğer normallik testleri yalnızca raporlanıyor; kararı değiştirmiyor.
+   Bu davranış tasarım belgesiyle uyumlu. Eğitimde hangi koşullarda
+   kullanılacağını ve açıklama metinlerini danışman olarak değerlendirin.
+
+DOĞRULAMA VE SINIRLAR
+R 4.6.2 altında mevcut testthat testlerinin tamamı geçti.
+İlk çalıştırma, ortamın Windows'ta geçersiz C.UTF-8 yerel ayarı nedeniyle
+başarısız oldu. Geçerli Windows UTF-8 ayarında tekrar çalıştırınca geçti.
+Yeni app.R ve scripts/check.R bu durum için LC_CTYPE ayarı içerir.
+Testlerin geçmesi yukarıdaki kapsanmayan durumların doğru olduğu anlamına
+gelmez. Tam R CMD check ve tarayıcıda uçtan uca etkileşim testi yapılmadı.
+Bu notlar ilk kod incelemesidir; kapsamlı istatistiksel yöntem denetimi değildir.
+
+YAPILAN EKLEMELER
+testcompass.Rproj, kök app.R, kurulum/test/önizleme scriptleri,
+iki örnek CSV ve bu inceleme notu eklendi. Paket derleme dışlamaları
+.Rbuildignore içinde güncellendi. Öğrencinin çekirdek hesaplama ve
+inst/app/app.R dosyaları değiştirilmedi; bulgular inceleme için korundu.

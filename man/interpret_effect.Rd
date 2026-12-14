@@ -4,12 +4,12 @@
 \alias{interpret_effect}
 \title{Interpret an effect size magnitude}
 \usage{
-interpret_effect(value, type = c("d", "r", "eta2", "w"))
+interpret_effect(value, type = c("d", "r", "eta2", "w", "f2"))
 }
 \arguments{
 \item{value}{Effect size.}
 
-\item{type}{One of \code{"d"}, \code{"r"}, \code{"eta2"}, \code{"w"}.}
+\item{type}{One of \code{"d"}, \code{"r"}, \code{"eta2"}, \code{"w"}, \code{"f2"}.}
 }
 \value{
 A message key: \code{effect_negligible}, \code{effect_small}, \code{effect_medium}

@@ -19,27 +19,69 @@ R 4.4.0 veya üstü gerekir.
 
 ## Shiny uygulaması
 
+### Yerel proje ve ayrı pencere
+
+Windows'ta proje klasöründeki **TestCompass.vbs** dosyasına çift tıklayın.
+Uygulama Edge'in sekmesiz uygulama penceresinde açılır ve önce Türkçe/İngilizce
+dil seçimini sorar. R ve Microsoft Edge gerekir. Eksik R paketleri için proje
+konsolunda `source("scripts/setup.R")` çalıştırın.
+
+Sol menü analiz akışını gösterir. Üst çubuktan dil ile **Açık**, **Akademik** veya **Koyu** tema seçilebilir.
+**Tarayıcıda aç**, veri ve seçimlerin yerel bir kopyasını kaydeder ve tarayıcıda
+devam etmek için bir bağlantı gösterir. Bu kopya aktarım anını yansıtır;
+iki pencere sonradan birbirleriyle canlı eşitlenmez. Kaydedilen oturumlar
+`inst/app/shiny_bookmarks/` altında tutulur ve paket derlemesine dahil edilmez.
+
+Pencereyi kapatmak sunucuyu kapatmaz; bu, tarayıcıda analize devam etmenizi sağlar.
+İşiniz bitince PowerShell'de `./scripts/stop-desktop.ps1` çalıştırabilirsiniz.
+RStudio'da `testcompass.Rproj` dosyasını açıp `app.R` üzerinden Run App veya `shiny::runApp(".")` kullanılabilir.
+Kurulu paketle `run_app()` Windows'ta ayrı pencereyi tercih eder;
+`run_app(desktop = FALSE)` doğrudan tarayıcı açar.
+
+### Raporlar ve görseller
+
+Sonuç ekranındaki **Word raporunu indir**; araştırma tasarımını, seçilen
+değişkenleri, normallik tablolarını ve açıklamalarını, uygulandığında Levene
+testini, kullanıcı kararını, test gerekçelerini, sonuçları, etki büyüklüğünü,
+post-hoc karşılaştırmaları ve görselleri `.docx` olarak üretir.
+Tablolarda APA 7 düzeni esas alınır: kalın tablo numarası, italik başlık,
+dikey çizgisiz beyaz tablo, gerekli yatay çizgiler ve açıklayıcı notlar.
+Biçim referansı: [APA Style tablolar ve şekiller](https://apastyle.apa.org/style-grammar-guidelines/tables-figures).
+
+Varsayımlar ekranında **Renkli / Siyah beyaz** seçimi hem indirilen PNG'lere
+hem Word'e eklenen şekillere uygulanır. Histogram ve sonuç dağılım grafikleri
+ayrı PNG olarak **300 dpi** ile indirilir. Ekran teması çıktıdaki beyaz zemini
+değiştirmez. Denemek için ilk ekranda **Örnek veriyle dene** kullanılabilir
+(PlantGrowth: üç bağımsız grup; sayısal değişken `weight`, grup `group`).
+
+Geliştirme kontrolü: `source("scripts/check.R")`. Word üretimi, iki dilde rapor
+içeriği, PNG çözünürlük metadatası ve eşleştirilmiş analizlerde çıkarılan satır
+sayısı test edilir. Otomatik DOCX sayfa render kontrolü bu ortamda paketli
+LibreOffice bulunmadığı için tamamlanamadı; farklı Word sürümlerindeki sayfa
+kırılımları ayrıca gözden geçirilmelidir.
+
 ```r
 testcompass::run_app(lang = "tr") # Türkçe
 testcompass::run_app()            # İngilizce
 ```
-
-İlk açılışta dil seçimi sorulur. Windows'ta uygulama ayrı bir Edge penceresinde açılır. Sol menü analiz adımlarını izler. Üst araç çubuğundan dili değiştirebilir, Açık, Akademik ve Koyu temalar arasında geçiş yapabilirsiniz. **Demo veri** butonu, denemek için örnek bir veri seti (PlantGrowth) yükler. **Hakkında** sayfasında geliştiriciler, sürüm bilgisi ve atıf biçimi yer alır.
 
 Uygulama dört adımlı bir sihirbazdır:
 
 1. **Veri:** Excel (.xlsx/.xls), CSV, SPSS (.sav) ya da .dat dosyası yüklersiniz. Satırlar gözlemler, sütunlar değişkenlerdir. Ayırıcı, ondalık işareti ve karakter kodlaması otomatik algılanır. Buna Türkçe Excel'in kaydettiği CSV dosyaları da dahildir. SPSS değer etiketleri korunur.
 2. **Tasarım:** Tek örneklem, iki örneklem ya da üç ve daha fazla örneklem seçersiniz. Gözlemlerin bağımsız olup olmadığını ve ölçümlerin eşleştirilmiş mi bağımsız mı olduğunu siz yanıtlarsınız.
 3. **Varsayımlar:** Normallik değerlendirilir ve isteğe bağlı normal eğriyle birlikte histogram çizilir. Bağımsız gruplarda Levene testi de çalışır ve bir öneri sunar, ama varyansların eşitliği konusunda son kararı siz verirsiniz.
-4. **Sonuç:** Önerilen test ve gerekçeleri, test istatistiği, p değeri, etki büyüklüğü, post-hoc karşılaştırmalar, APA cümlesi ve sade bir açıklama gösterilir. Sonuçlar APA 7 biçiminde bir Word raporu (.docx) olarak, grafikler 300 dpi renkli ya da siyah-beyaz PNG olarak indirilebilir.
+4. **Sonuç:** Önerilen test ve gerekçeleri, test istatistiği, p değeri, etki büyüklüğü, post-hoc karşılaştırmalar, APA cümlesi ve sade bir açıklama gösterilir.
+
 
 ## İlişki analizleri
 
-Tasarım ekranında **Ki-kare bağımsızlık testi**ni seçip iki kategorik değişken belirleyin. Rapor gözlenen frekansları ve Cramér's V etki büyüklüğünü içerir. Beklenen frekanslar küçük olduğunda p değeri Monte Carlo yöntemiyle hesaplanır. Genel sonuç anlamlıysa, kategori karşılaştırmaları hangi birleşimlerin beklenenden daha sık ya da daha seyrek gözlendiğini Holm düzeltmeli Fisher kesin testleriyle gösterir.
+Araştırma tasarımı ekranından **Ki-kare bağımsızlık testi** seçip iki kategorik değişken belirtin. Çıktıda çapraz tablo ve Cramér V etki büyüklüğü yer alır. Beklenen frekanslar düşükse p değeri Monte Carlo ile hesaplanır. Genel sonuç anlamlıysa kategori birleşimleri Fisher'ın kesin testiyle ve Holm düzeltmesiyle incelenir. Tablo, hangi birleşimlerin beklenenden daha sık veya daha seyrek görüldüğünü gösterir.
 
-İki sayısal ya da sıralı değişken için **Korelasyon**u seçin. Otomatik seçimde iki sayısal değişken de ±1 kuralını sağlıyorsa Pearson, sağlamıyorsa Spearman önerilir. İlişkinin biçimini ve uç değerleri saçılım grafiğinden kontrol edin. Yöntemi elle de seçebilirsiniz. Her iki analiz de Word raporu ve PNG grafik desteği sunar.
+İki sayısal veya sıralı değişken için **Korelasyon** seçin. Otomatik mod, iki sayısal dağılım da ±1 kuralını sağladığında Pearson'ı, diğer durumlarda Spearman'ı önerir. Serpme grafiğinden ilişkinin biçimini ve aykırı gözlemleri inceleyebilir, yöntemi kendiniz de seçebilirsiniz. Her iki analizde Word raporu ve PNG grafiği indirilebilir.
 
-R konsolundan `run_chisq(x, y)` ya da `run_correlation(x, y)` kullanın.
+Sayısal bir sonuç değişkeni ve bir veya daha fazla sayısal yordayıcı için **Regresyon** (basit veya çoklu doğrusal regresyon) seçin. Doğrusallığın (RESET testi ve artık grafiği), hataların bağımsızlığının (Durbin-Watson, önerilen aralık 1,5-2,5), varyansların eşitliğinin (Breusch-Pagan) ve çoklu regresyonda çoklu doğrusal bağlantının (VIF < 10) sağlanıp sağlanmadığına siz karar verirsiniz. Artıkların normalliği ±1 kuralıyla otomatik denetlenir. Varsayımlardan biri sağlanmıyorsa analiz durur. Raporda katsayılar, R² ve düzeltilmiş R² ile etki büyüklüğü olarak Cohen f² yer alır.
+
+R konsolundan `run_chisq(x, y, lang = "tr")`, `run_correlation(x, y, lang = "tr")` veya `run_regression()` kullanabilirsiniz.
 
 ## Kararlar nasıl veriliyor
 
