@@ -42,3 +42,12 @@ if (st != 0) stop("stage check failed: staged R cannot load testcompass and its 
 file.copy(c("installer/TestCompass.vbs", "installer/testcompass.ico"), stage)
 sz <- sum(file.size(list.files(stage, recursive = TRUE, all.files = TRUE, full.names = TRUE)))
 cat(sprintf("Staged %d packages, %.0f MB in %s\n", length(pkgs), sz / 1e6, stage))
+
+# wrap the stage into dist/TestCompass-Setup-<Version>.exe
+iscc <- "D:/Inno Setup 6/ISCC.exe"
+if (!file.exists(iscc)) stop("Inno Setup not found: ", iscc)
+ver <- read.dcf("DESCRIPTION", "Version")[1, 1]
+if (system2(iscc, c(paste0("/DAppVersion=", ver), shQuote(normalizePath("installer/testcompass.iss")))) != 0) stop("ISCC failed")
+out <- file.path("dist", paste0("TestCompass-Setup-", ver, ".exe"))
+stopifnot(file.exists(out))
+cat(sprintf("Installer %s: %.1f MB\n", out, file.size(out) / 1e6))
