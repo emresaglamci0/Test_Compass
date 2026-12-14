@@ -12,21 +12,32 @@ for (d in setdiff(list.files(rh, all.files = TRUE, no.. = TRUE), c("library", "t
 }
 unlink(file.path(stage, "R", "doc", "manual"), recursive = TRUE)
 
-# packages: base/recommended + recursive deps of Imports + Imports
+# packages: base/recommended + recursive Depends/Imports (runtime only, no LinkingTo) + Imports
 ip <- installed.packages()
 imports <- trimws(sub("\\s*\\(.*", "", strsplit(read.dcf("DESCRIPTION", "Imports")[1, 1], ",")[[1]]))
 deps <- unlist(tools::package_dependencies(imports, db = ip,
-  which = c("Depends", "Imports", "LinkingTo"), recursive = TRUE))
+  which = c("Depends", "Imports"), recursive = TRUE))
 base <- rownames(installed.packages(.Library, priority = c("base", "recommended")))
 pkgs <- sort(unique(c(base, imports, deps)))
 miss <- setdiff(pkgs, rownames(ip))
 if (length(miss)) stop("not installed: ", paste(miss, collapse = ", "))
-for (p in pkgs) file.copy(ip[p, "LibPath"] |> file.path(p), file.path(stage, "R", "library"), recursive = TRUE)
+src <- ifelse(pkgs %in% base, .Library, ip[pkgs, "LibPath"]) # base/recommended only from R's own library
+for (i in seq_along(pkgs)) file.copy(file.path(src[i], pkgs[i]), file.path(stage, "R", "library"), recursive = TRUE)
 
 # install this source tree with the staged R
 rbin <- normalizePath(file.path(stage, "R", "bin", "R.exe"))
 status <- system2(rbin, c("CMD", "INSTALL", "--no-multiarch", paste0("--library=", shQuote(normalizePath(file.path(stage, "R", "library")))), shQuote(normalizePath("."))))
 if (status != 0) stop("R CMD INSTALL failed")
+
+# the stage must work alone: clean env, only the staged library, every Import loads
+chk <- tempfile(fileext = ".R")
+writeLines(c(".libPaths(.Library)",
+  "stopifnot(identical(normalizePath(.libPaths()), normalizePath(.Library)))",
+  sprintf("for (p in c('testcompass', %s)) loadNamespace(p)", paste0("'", imports, "'", collapse = ", ")),
+  "cat('stage check OK\\n')"), chk)
+Sys.unsetenv(c("R_LIBS", "R_LIBS_USER", "R_LIBS_SITE"))
+st <- system2(file.path(stage, "R", "bin", "x64", "Rscript.exe"), c("--vanilla", shQuote(chk, type = "cmd")))
+if (st != 0) stop("stage check failed: staged R cannot load testcompass and its Imports alone")
 
 file.copy(c("installer/TestCompass.vbs", "installer/testcompass.ico"), stage)
 sz <- sum(file.size(list.files(stage, recursive = TRUE, all.files = TRUE, full.names = TRUE)))
