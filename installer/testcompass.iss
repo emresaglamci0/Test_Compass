@@ -1,10 +1,14 @@
 ; Build: ISCC /DAppVersion=0.3 installer\testcompass.iss (done by scripts/build-exe.R)
 [Setup]
+AppId=TestCompass
 AppName=TestCompass
 AppVersion={#AppVersion}
 PrivilegesRequired=lowest
 DefaultDirName={localappdata}\Programs\TestCompass
 DisableProgramGroupPage=yes
+DisableDirPage=yes
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\dist
 OutputBaseFilename=TestCompass-Setup-{#AppVersion}
 SetupIconFile=testcompass.ico
@@ -30,7 +34,9 @@ Name: "{autodesktop}\TestCompass"; Filename: "{sys}\wscript.exe"; Parameters: ""
 Filename: "{sys}\wscript.exe"; Parameters: """{app}\TestCompass.vbs"""; Description: "{cm:LaunchProgram,TestCompass}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
-Type: filesandordirs; Name: "{app}"
+; only what we create; foreign files in {app} must survive (Inno removes {app} itself if empty)
+Type: files; Name: "{app}\lang.txt"
+Type: filesandordirs; Name: "{app}\R"
 
 [Code]
 procedure CurStepChanged(CurStep: TSetupStep);

@@ -11,6 +11,7 @@ for (d in setdiff(list.files(rh, all.files = TRUE, no.. = TRUE), c("library", "t
   file.copy(file.path(rh, d), file.path(stage, "R"), recursive = TRUE)
 }
 unlink(file.path(stage, "R", "doc", "manual"), recursive = TRUE)
+unlink(Sys.glob(file.path(stage, "R", "unins000.*"))) # R's own uninstaller must not ship
 
 # packages: base/recommended + recursive Depends/Imports (runtime only, no LinkingTo) + Imports
 ip <- installed.packages()
@@ -24,9 +25,14 @@ if (length(miss)) stop("not installed: ", paste(miss, collapse = ", "))
 src <- ifelse(pkgs %in% base, .Library, ip[pkgs, "LibPath"]) # base/recommended only from R's own library
 for (i in seq_along(pkgs)) file.copy(file.path(src[i], pkgs[i]), file.path(stage, "R", "library"), recursive = TRUE)
 
-# install this source tree with the staged R
+# install from a clean copy of the committed tree, never the working tree (local files must not ship)
+src_dir <- file.path(tempdir(), "tc-src")
+dir.create(src_dir)
+tarf <- file.path(tempdir(), "tc-src.tar")
+if (system2("git", c("archive", "--format=tar", paste0("--output=", shQuote(tarf)), "HEAD")) != 0) stop("git archive failed")
+utils::untar(tarf, exdir = src_dir)
 rbin <- normalizePath(file.path(stage, "R", "bin", "R.exe"))
-status <- system2(rbin, c("CMD", "INSTALL", "--no-multiarch", paste0("--library=", shQuote(normalizePath(file.path(stage, "R", "library")))), shQuote(normalizePath("."))))
+status <- system2(rbin, c("CMD", "INSTALL", "--no-multiarch", paste0("--library=", shQuote(normalizePath(file.path(stage, "R", "library")))), shQuote(normalizePath(src_dir))))
 if (status != 0) stop("R CMD INSTALL failed")
 
 # the stage must work alone: clean env, only the staged library, every Import loads
@@ -39,7 +45,8 @@ Sys.unsetenv(c("R_LIBS", "R_LIBS_USER", "R_LIBS_SITE"))
 st <- system2(file.path(stage, "R", "bin", "x64", "Rscript.exe"), c("--vanilla", shQuote(chk, type = "cmd")))
 if (st != 0) stop("stage check failed: staged R cannot load testcompass and its Imports alone")
 
-file.copy(c("installer/TestCompass.vbs", "installer/testcompass.ico"), stage)
+if (!all(file.copy(c("installer/TestCompass.vbs", "installer/testcompass.ico"), stage))) stop("copying launcher/icon failed")
+if (length(list.files(stage, "^shiny_bookmarks$", recursive = TRUE, include.dirs = TRUE))) stop("shiny_bookmarks found in stage")
 sz <- sum(file.size(list.files(stage, recursive = TRUE, all.files = TRUE, full.names = TRUE)))
 cat(sprintf("Staged %d packages, %.0f MB in %s\n", length(pkgs), sz / 1e6, stage))
 

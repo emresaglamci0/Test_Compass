@@ -19,7 +19,7 @@ Requires R 4.4.0 or later.
 
 ## Windows installer
 
-Students on Windows can use a ready-made installer that bundles R, so nothing else needs to be installed. Download `TestCompass-Setup-0.3.exe` from the link your instructor shares (for example Google Drive), run it, choose the language, and open the app from the desktop icon (the first start takes 20-30 seconds; do not click again); closing its window stops it. Step-by-step notes (Turkish and English) are in [`installer/Windows-Kurulum.txt`](installer/Windows-Kurulum.txt); Mac users see [`installer/Mac-Kurulum.txt`](installer/Mac-Kurulum.txt).
+Students on Windows can use a ready-made installer that bundles R, so nothing else needs to be installed. Download `TestCompass-Setup-0.3.exe` from the link your instructor shares (for example Google Drive), (Google Drive warns that it cannot scan files over 100 MB: click "Download anyway"; Edge or Chrome may say the file is not commonly downloaded: choose "Keep", then "Keep anyway"), run it (if Windows SmartScreen warns, click "More info", then "Run anyway"), choose the language, and open the app from the desktop icon (the first start takes 20-30 seconds; do not click again); closing its window stops it. Step-by-step notes (Turkish and English) are in [`installer/Windows-Kurulum.txt`](installer/Windows-Kurulum.txt); Mac users see [`installer/Mac-Kurulum.txt`](installer/Mac-Kurulum.txt).
 
 ## Shiny app
 

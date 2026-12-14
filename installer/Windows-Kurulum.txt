@@ -3,7 +3,11 @@ TESTCOMPASS - WINDOWS KURULUMU (Türkçe)
 
 1. TestCompass-Setup-0.3.exe dosyasını, öğretim üyenizin paylaştığı
    bağlantıdan (örneğin Google Drive) indirin.
-2. Dosyaya çift tıklayın. Windows "SmartScreen" uyarısı çıkarsa
+2. Google Drive "100 MB üzeri dosyalar virüs taramasından geçirilemez"
+   derse "Yine de indir" (Download anyway) düğmesine tıklayın. Edge veya
+   Chrome dosyanın "yaygın olarak indirilmediğini" söylerse "Sakla" (Keep),
+   sonra "Yine de sakla" (Keep anyway) seçeneğine tıklayın.
+   Sonra dosyaya çift tıklayın. Windows "SmartScreen" uyarısı çıkarsa
    "Ek bilgi" bağlantısına, sonra "Yine de çalıştır" düğmesine tıklayın
    (program imzalı olmadığı için bu uyarı normaldir).
 3. Dil penceresinde Türkçe veya English seçin. Seçtiğiniz dil,
@@ -23,7 +27,10 @@ TESTCOMPASS - WINDOWS INSTALLATION (English)
 
 1. Download TestCompass-Setup-0.3.exe from the link your instructor
    shares (for example Google Drive).
-2. Double-click it. If Windows SmartScreen shows a warning, click
+2. If Google Drive says it cannot scan files over 100 MB for viruses,
+   click "Download anyway". If Edge or Chrome says the file is not commonly
+   downloaded, choose "Keep", then "Keep anyway".
+   Then double-click it. If Windows SmartScreen shows a warning, click
    "More info", then "Run anyway" (the warning is normal because the
    installer is not code-signed).
 3. In the language dialog choose Turkish or English. The language you

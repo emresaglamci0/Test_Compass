@@ -19,7 +19,7 @@ R 4.4.0 veya üstü gerekir.
 
 ## Windows kurucusu
 
-Windows'ta R'ı da içeren hazır bir kurucu kullanılabilir; başka bir şey kurmanız gerekmez. `TestCompass-Setup-0.3.exe` dosyasını öğretim üyenizin paylaştığı bağlantıdan (örneğin Google Drive) indirip çalıştırın, dili seçin ve programı masaüstü simgesinden açın (ilk açılış 20-30 saniye sürer; tekrar tıklamayın); pencereyi kapatınca program durur. Adım adım notlar (Türkçe ve İngilizce) [`installer/Windows-Kurulum.txt`](installer/Windows-Kurulum.txt) dosyasındadır; Mac kullanıcıları için [`installer/Mac-Kurulum.txt`](installer/Mac-Kurulum.txt).
+Windows'ta R'ı da içeren hazır bir kurucu kullanılabilir; başka bir şey kurmanız gerekmez. `TestCompass-Setup-0.3.exe` dosyasını öğretim üyenizin paylaştığı bağlantıdan (örneğin Google Drive) indirin (Google Drive 100 MB üzeri dosyaları tarayamadığını söylerse "Yine de indir" (Download anyway) düğmesine tıklayın; Edge veya Chrome dosyanın yaygın olarak indirilmediğini söylerse "Sakla" (Keep), sonra "Yine de sakla" (Keep anyway) seçin), çalıştırın (Windows SmartScreen uyarırsa "Ek bilgi", sonra "Yine de çalıştır" (Run anyway)), dili seçin ve programı masaüstü simgesinden açın (ilk açılış 20-30 saniye sürer; tekrar tıklamayın); pencereyi kapatınca program durur. Adım adım notlar (Türkçe ve İngilizce) [`installer/Windows-Kurulum.txt`](installer/Windows-Kurulum.txt) dosyasındadır; Mac kullanıcıları için [`installer/Mac-Kurulum.txt`](installer/Mac-Kurulum.txt).
 
 ## Shiny uygulaması
 
