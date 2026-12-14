@@ -1,0 +1,39 @@
+TESTCOMPASS - MAC KURULUMU (Türkçe)
+===================================
+
+Mac için hazır bir kurulum dosyası yoktur; R üzerinden kurulur.
+
+1. R'ı https://cran.r-project.org adresinden indirip kurun
+   (Download R for macOS).
+2. R'ı açın ve konsola şunu yazın (yalnızca bir kez):
+
+   install.packages("remotes")
+   remotes::install_github("emresaglamci0/Test_Compass")
+
+3. Programı her açmak istediğinizde:
+
+   testcompass::run_app(lang = "tr")
+
+   Uygulama tarayıcıda açılır. İngilizce için lang = "en" yazın.
+4. İşiniz bitince R'daki çalışmayı durdurun (konsolda Esc) veya R'ı kapatın.
+
+
+TESTCOMPASS - MAC INSTALLATION (English)
+========================================
+
+There is no ready-made installer for Mac; install it through R.
+
+1. Download and install R from https://cran.r-project.org
+   (Download R for macOS).
+2. Open R and type this in the console (only once):
+
+   install.packages("remotes")
+   remotes::install_github("emresaglamci0/Test_Compass")
+
+3. Each time you want to start the app:
+
+   testcompass::run_app(lang = "tr")
+
+   The app opens in your browser. Use lang = "en" for English.
+4. When you are done, stop the running command in R (Esc in the console)
+   or quit R.

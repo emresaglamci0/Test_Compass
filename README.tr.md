@@ -17,6 +17,10 @@ remotes::install_github("emresaglamci0/Test_Compass")
 
 R 4.4.0 veya üstü gerekir.
 
+## Windows kurucusu
+
+Windows'ta R'ı da içeren hazır bir kurucu kullanılabilir; başka bir şey kurmanız gerekmez. `TestCompass-Setup-0.3.exe` dosyasını indirip çalıştırın, dili seçin ve programı masaüstü simgesinden açın; pencereyi kapatınca program durur. Adım adım notlar (Türkçe ve İngilizce) [`installer/Windows-Kurulum.txt`](installer/Windows-Kurulum.txt) dosyasındadır; Mac kullanıcıları için [`installer/Mac-Kurulum.txt`](installer/Mac-Kurulum.txt).
+
 ## Shiny uygulaması
 
 ### Yerel proje ve ayrı pencere

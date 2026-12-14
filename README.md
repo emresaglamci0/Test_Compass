@@ -17,6 +17,10 @@ remotes::install_github("emresaglamci0/Test_Compass")
 
 Requires R 4.4.0 or later.
 
+## Windows installer
+
+Students on Windows can use a ready-made installer that bundles R, so nothing else needs to be installed. Download `TestCompass-Setup-0.3.exe`, run it, choose the language, and open the app from the desktop icon; closing its window stops it. Step-by-step notes (Turkish and English) are in [`installer/Windows-Kurulum.txt`](installer/Windows-Kurulum.txt); Mac users see [`installer/Mac-Kurulum.txt`](installer/Mac-Kurulum.txt).
+
 ## Shiny app
 
 ```r
