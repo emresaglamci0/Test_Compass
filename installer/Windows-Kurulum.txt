@@ -1,7 +1,8 @@
 TESTCOMPASS - WINDOWS KURULUMU (Türkçe)
 =======================================
 
-1. TestCompass-Setup-0.3.exe dosyasını indirin.
+1. TestCompass-Setup-0.3.exe dosyasını, öğretim üyenizin paylaştığı
+   bağlantıdan (örneğin Google Drive) indirin.
 2. Dosyaya çift tıklayın. Windows "SmartScreen" uyarısı çıkarsa
    "Ek bilgi" bağlantısına, sonra "Yine de çalıştır" düğmesine tıklayın
    (program imzalı olmadığı için bu uyarı normaldir).
@@ -9,7 +10,8 @@ TESTCOMPASS - WINDOWS KURULUMU (Türkçe)
    programın açılış dili olur. Sonra "İleri" ile kurulumu bitirin.
    Yönetici izni gerekmez; program yalnızca sizin kullanıcınıza kurulur.
 4. Programı masaüstündeki TestCompass simgesinden (veya Başlat menüsünden)
-   açın. Ayrı bir pencere açılır. R'ı veya başka bir şeyi
+   açın. İlk açılışta pencerenin görünmesi 20-30 saniye sürer; bekleyin
+   ve simgeye tekrar tıklamayın. Ayrı bir pencere açılır. R'ı veya başka bir şeyi
    kurmanız gerekmez; Microsoft Edge yeterlidir.
 5. İşiniz bitince pencereyi kapatmanız yeterlidir; program yaklaşık
    10 saniye içinde kendiliğinden kapanır.
@@ -19,7 +21,8 @@ TESTCOMPASS - WINDOWS KURULUMU (Türkçe)
 TESTCOMPASS - WINDOWS INSTALLATION (English)
 ============================================
 
-1. Download TestCompass-Setup-0.3.exe.
+1. Download TestCompass-Setup-0.3.exe from the link your instructor
+   shares (for example Google Drive).
 2. Double-click it. If Windows SmartScreen shows a warning, click
    "More info", then "Run anyway" (the warning is normal because the
    installer is not code-signed).
@@ -27,7 +30,8 @@ TESTCOMPASS - WINDOWS INSTALLATION (English)
    choose is the language the app starts in. Then finish the setup with
    "Next". No administrator rights are needed; it installs for your user only.
 4. Open the app from the TestCompass icon on the desktop (or the Start
-   menu). It opens in its own window. You do not need to install R or
+   menu). The first start takes 20-30 seconds before the window appears;
+   wait and do not click the icon again. It opens in its own window. You do not need to install R or
    anything else; Microsoft Edge is enough.
 5. When you are done, just close the window; the program stops by
    itself within about 10 seconds.

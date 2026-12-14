@@ -14,8 +14,10 @@ Mac için hazır bir kurulum dosyası yoktur; R üzerinden kurulur.
 
    testcompass::run_app(lang = "tr")
 
-   Uygulama tarayıcıda açılır. İngilizce için lang = "en" yazın.
-4. İşiniz bitince R'daki çalışmayı durdurun (konsolda Esc) veya R'ı kapatın.
+   Uygulama tarayıcıda açılır. İngilizce için "tr" yerine "en" yazın.
+   İlk açılış 20-30 saniye sürebilir; bekleyin.
+4. İşiniz bitince çalışmayı durdurun: Terminal'deki R'da Ctrl+C, R
+   uygulamasının konsolunda Esc. Ya da R'ı kapatın.
 
 
 TESTCOMPASS - MAC INSTALLATION (English)
@@ -34,6 +36,7 @@ There is no ready-made installer for Mac; install it through R.
 
    testcompass::run_app(lang = "tr")
 
-   The app opens in your browser. Use lang = "en" for English.
-4. When you are done, stop the running command in R (Esc in the console)
-   or quit R.
+   The app opens in your browser. For English, replace "tr" with "en".
+   The first start can take 20-30 seconds; please wait.
+4. When you are done, stop the app: Ctrl+C in R running in Terminal, Esc
+   in the R app console. Or quit R.
