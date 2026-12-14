@@ -1,7 +1,7 @@
 # testcompass — Windows installer (.exe) design
 
 Date: 2026-12-14
-Status: draft, awaiting approval
+Status: approved (Emre, 2026-12-14)
 
 ## 1. Intent and why
 
@@ -36,8 +36,8 @@ without installing R, packages or anything else, and without seeing R at all.
 
 - Built on Emre's Windows PC. R 4.6.1 lives at `D:/R-4.6.1` (not on PATH). R on Windows is relocatable, so a copy
   of the R home folder can be shipped as is; no separate "R-Portable" project is needed.
-- Inno Setup 6 (free) is the only new build tool. It is not installed yet; installing it is a build-machine step,
-  not a package dependency.
+- Inno Setup 6 (free) is the only new build tool. It is not installed yet; Emre approved installing it on drive
+  `D:` (2026-12-14). It is a build-machine step, not a package dependency.
 - Package dependencies stay as they are in `DESCRIPTION`; the bundle carries only testcompass, its recursive
   `Imports` and R's base/recommended packages, not Emre's whole personal library.
 - Edge is present on every Windows 10/11 machine. If it is missing, `run_app()` already falls back to the default
@@ -82,7 +82,10 @@ expected behaviour there. App plumbing only; no statistics in Shiny code. Covere
 
 `installer/testcompass.iss`:
 - `PrivilegesRequired=lowest`, install to `{localappdata}\Programs\TestCompass`.
-- Wizard in Turkish and English.
+- Wizard in Turkish and English. A language dialog opens first; Turkish is preselected (first `[Languages]`
+  entry, `ShowLanguageDialog=yes`, `LanguageDetectionMethod=none`) (Emre, 2026-12-14).
+- The chosen installer language is written to the launcher as the app's starting language
+  (`run_app(lang = "tr")` or `"en"`); the student can still switch inside the app. (Builder's call, to check.)
 - Desktop and Start-menu shortcuts run `wscript.exe "{app}\TestCompass.vbs"` with the TestCompass icon.
 - Version taken from `DESCRIPTION`; output `dist/TestCompass-Setup-<version>.exe`.
 - Uninstall removes the whole folder.
