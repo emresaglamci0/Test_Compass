@@ -5,3 +5,5 @@
 .claude/
 .local/
 shiny_bookmarks/
+build/
+dist/
